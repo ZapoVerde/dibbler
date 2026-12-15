@@ -33,7 +33,7 @@ into the build context, then the image builds the plugins.
 To leave specific linked plugins out:
 
 ```bash
-DIBBLER_QUICKSTART_EXCLUDE_PLUGINS=us-expat-tax scripts/quickstart.sh up
+DIBBLER_QUICKSTART_EXCLUDE_PLUGINS=my-plugin scripts/quickstart.sh up
 ```
 
 ## 3. Start, inspect, stop
@@ -51,5 +51,5 @@ migrations before the orchestrator starts.
 
 The quickstart leaves out the production backup sidecar and the optional WhatsApp bridge is behind
 `COMPOSE_PROFILES=whatsapp` (start with `COMPOSE_PROFILES=whatsapp scripts/quickstart.sh up` after
-setting `DIBBLER_WHATSAPP_BRIDGE_TOKEN`). External services such as the Manga source engine are
-deployment-specific and not part of this file.
+setting `DIBBLER_WHATSAPP_BRIDGE_TOKEN`). Other optional external services are deployment-specific
+and not part of this file.
