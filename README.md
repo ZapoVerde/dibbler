@@ -39,9 +39,9 @@ it, so later you can see what each meal actually cost.
 
 ## Your data, your model
 
-The more useful an assistant becomes, the more it knows about your life, and conversations can
-become personal surprisingly quickly. I love talking to AI, but I'm not comfortable handing
-over my most personal thoughts to an entity driven to profit from it.
+I love talking to AI, but the more useful an assistant becomes, the more it knows about my life.
+Conversations can become personal surprisingly quickly, and I'm not comfortable handing over my
+most personal thoughts to an entity driven to profit from it.
 
 You shouldn't have to give up control of your personal history to have an assistant that
 remembers you.
