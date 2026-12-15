@@ -1,0 +1,202 @@
+# Dibbler quickstart stack — a self-contained local deployment.
+#
+# Differences from docker-compose.yml (the production stack):
+#   - no Traefik labels or external traefik-net requirement
+#   - no backup sidecar/encrypted secrets file: plain .env values are enough
+#   - no hard-coded container names, so it will not collide with a running dibbler stack
+#   - a one-shot migrate service applies plugin package migrations after Postgres comes up
+#
+# Usage:
+#   cp .env.quickstart.example .env    # fill in the values
+#   scripts/quickstart.sh up          # stages the tree (dereferencing plugin checkouts) and starts it
+#
+# Or, when plugins-ext contains real directories (not symlinks outside this tree):
+#   docker compose --env-file .env -f docker-compose.quickstart.yml up -d --build
+
+services:
+  postgres:
+    build:
+      context: .
+      dockerfile: Dockerfile.quickstart-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DIBBLER_PG_SUPERUSER:-dibbler_admin}
+      POSTGRES_PASSWORD: ${DIBBLER_PG_SUPERUSER_PASSWORD:?set in .env}
+      POSTGRES_DB: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_APP_PASSWORD: ${DIBBLER_APP_PASSWORD:?set in .env}
+      DIBBLER_AGENT_APP_PASSWORD: ${DIBBLER_AGENT_APP_PASSWORD:-}
+      DIBBLER_MEMBER_OPS_PASSWORD: ${DIBBLER_MEMBER_OPS_PASSWORD:-}
+      DIBBLER_FIRST_ADMIN_NAME: ${DIBBLER_FIRST_ADMIN_NAME:-Admin}
+      DIBBLER_FIRST_ADMIN_EMAIL: ${DIBBLER_FIRST_ADMIN_EMAIL:-}
+      DIBBLER_FIRST_ADMIN_USER_ID: ${DIBBLER_FIRST_ADMIN_USER_ID:-00000000-0000-0000-0000-000000000001}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DIBBLER_PG_SUPERUSER:-dibbler_admin} -d ${DIBBLER_PG_DATABASE:-dibbler}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # Applies pending core and package migrations after the initdb path has finished. Fresh installs
+  # already have core schema (and any packages baked into db/initdb); this catches package
+  # migrations for plugins linked into plugins-ext, and any newer migration after an update.
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile.quickstart-migrate
+    restart: "no"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: ${DIBBLER_PG_SUPERUSER:-dibbler_admin}
+      PGPASSWORD: ${DIBBLER_PG_SUPERUSER_PASSWORD:?set in .env}
+      PGDATABASE: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_PG_DATABASE: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_APP_PASSWORD: ${DIBBLER_APP_PASSWORD:?set in .env}
+      DIBBLER_AGENT_APP_PASSWORD: ${DIBBLER_AGENT_APP_PASSWORD:-}
+      DIBBLER_MEMBER_OPS_PASSWORD: ${DIBBLER_MEMBER_OPS_PASSWORD:-}
+      DIBBLER_FIRST_ADMIN_NAME: ${DIBBLER_FIRST_ADMIN_NAME:-Admin}
+      DIBBLER_FIRST_ADMIN_EMAIL: ${DIBBLER_FIRST_ADMIN_EMAIL:-}
+      DIBBLER_FIRST_ADMIN_USER_ID: ${DIBBLER_FIRST_ADMIN_USER_ID:-00000000-0000-0000-0000-000000000001}
+
+  doc-sandbox:
+    build:
+      context: ./doc-sandbox
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 256
+    networks:
+      - default
+
+  python-sandbox:
+    build:
+      context: ./python-sandbox
+    restart: unless-stopped
+    mem_limit: 2g
+    pids_limit: 256
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8789/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - sandbox-net
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    dns:
+      - ${DIBBLER_DNS_PRIMARY:-1.1.1.1}
+      - ${DIBBLER_DNS_SECONDARY:-8.8.8.8}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+      doc-sandbox:
+        condition: service_started
+      python-sandbox:
+        condition: service_healthy
+    environment:
+      DIBBLER_PG_HOST: postgres
+      DIBBLER_PG_PORT: "5432"
+      DIBBLER_PG_DATABASE: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_PG_APP_USER: dibbler_app
+      DIBBLER_APP_PASSWORD: ${DIBBLER_APP_PASSWORD:?set in .env}
+      DIBBLER_PG_AGENT_USER: dibbler_agent
+      DIBBLER_AGENT_APP_PASSWORD: ${DIBBLER_AGENT_APP_PASSWORD:-}
+      DIBBLER_MEMBER_OPS_PASSWORD: ${DIBBLER_MEMBER_OPS_PASSWORD:-}
+      DIBBLER_RECOVERY_MAX_DB_BYTES: ${DIBBLER_RECOVERY_MAX_DB_BYTES:-268435456}
+      DIBBLER_RECOVERY_BUDGET_BYTES: ${DIBBLER_RECOVERY_BUDGET_BYTES:-2147483648}
+      DIBBLER_RECOVERY_POLL_TIMEOUT_MS: ${DIBBLER_RECOVERY_POLL_TIMEOUT_MS:-30000}
+      DIBBLER_RECOVERY_POLL_INTERVAL_MS: ${DIBBLER_RECOVERY_POLL_INTERVAL_MS:-500}
+      DIBBLER_RECOVERY_WORKER_MAX_MS: ${DIBBLER_RECOVERY_WORKER_MAX_MS:-15000}
+      DIBBLER_LLM_PROFILES: ${DIBBLER_LLM_PROFILES:-}
+      DIBBLER_LLM_ACTIVE_PROFILE: ${DIBBLER_LLM_ACTIVE_PROFILE:-}
+      DIBBLER_EMBEDDINGS_PROVIDER: ${DIBBLER_EMBEDDINGS_PROVIDER:-voyage}
+      DIBBLER_EMBEDDINGS_MODEL: ${DIBBLER_EMBEDDINGS_MODEL:-voyage-4}
+      DIBBLER_EMBEDDINGS_API_KEY: ${DIBBLER_EMBEDDINGS_API_KEY:-}
+      DIBBLER_EMBEDDINGS_OUTPUT_DIMENSION: ${DIBBLER_EMBEDDINGS_OUTPUT_DIMENSION:-2048}
+      DIBBLER_API_KEYS: ${DIBBLER_API_KEYS:?set in .env}
+      DIBBLER_ACCESS_TEAM_DOMAIN: ${DIBBLER_ACCESS_TEAM_DOMAIN:-}
+      DIBBLER_ACCESS_AUD: ${DIBBLER_ACCESS_AUD:-}
+      DIBBLER_ACCESS_EMAILS: ${DIBBLER_ACCESS_EMAILS:-}
+      DIBBLER_ADMIN_API_KEY: ${DIBBLER_ADMIN_API_KEY:?set in .env}
+      DIBBLER_FIELD_ENCRYPTION_KEY: ${DIBBLER_FIELD_ENCRYPTION_KEY:?set in .env}
+      DIBBLER_NOTION_TOKEN: ${DIBBLER_NOTION_TOKEN:-}
+      DIBBLER_NOTION_LISTS_DATA_SOURCE_ID: ${DIBBLER_NOTION_LISTS_DATA_SOURCE_ID:-}
+      DIBBLER_NOTION_OWNER_USER_ID: ${DIBBLER_NOTION_OWNER_USER_ID:-}
+      DIBBLER_CALENDAR_OWNER_USER_ID: ${DIBBLER_CALENDAR_OWNER_USER_ID:-}
+      DIBBLER_COZI_ICS_URL: ${DIBBLER_COZI_ICS_URL:-}
+      DIBBLER_OUTLOOK_ICS_URL: ${DIBBLER_OUTLOOK_ICS_URL:-}
+      DIBBLER_MASK_WORK_CALENDAR: ${DIBBLER_MASK_WORK_CALENDAR:-false}
+      DIBBLER_GEMINI_API_KEY: ${DIBBLER_GEMINI_API_KEY:-}
+      DIBBLER_EXA_API_KEY: ${DIBBLER_EXA_API_KEY:-}
+      DIBBLER_TAVILY_API_KEY: ${DIBBLER_TAVILY_API_KEY:-}
+      DIBBLER_BACKUP_CONFIGURED: "false"
+      DIBBLER_ORCHESTRATOR_PORT: "8787"
+      DIBBLER_LOG_FILE: /app/orchestrator/logs/orchestrator.log
+      DIBBLER_LOG_MAX_LINES: ${DIBBLER_LOG_MAX_LINES:-2000}
+      DIBBLER_ORCHESTRATOR_BASE_URL: ${DIBBLER_ORCHESTRATOR_BASE_URL:-http://localhost:${DIBBLER_QUICKSTART_PORT:-8787}}
+      DIBBLER_DOCUMENTS_DIR: /app/content
+      DIBBLER_CHAT_IMAGE_DIR: /app/chat-images
+      DIBBLER_DOC_SANDBOX_URL: http://doc-sandbox:8788
+      DIBBLER_PYTHON_SANDBOX_URL: http://python-sandbox:8789
+      DIBBLER_WHATSAPP_BRIDGE_URL: http://whatsapp-bridge:8791
+      DIBBLER_WHATSAPP_BRIDGE_TOKEN: ${DIBBLER_WHATSAPP_BRIDGE_TOKEN:-}
+    ports:
+      - "${DIBBLER_QUICKSTART_BIND:-127.0.0.1}:${DIBBLER_QUICKSTART_PORT:-8787}:8787"
+    volumes:
+      - orchestrator-logs:/app/orchestrator/logs
+      - documents:/app/content
+      - chat-images:/app/chat-images
+    networks:
+      - default
+      - sandbox-net
+
+  # Optional: start with COMPOSE_PROFILES=whatsapp (or `scripts/quickstart.sh up --profile whatsapp`)
+  # after setting DIBBLER_WHATSAPP_BRIDGE_TOKEN.
+  whatsapp-bridge:
+    profiles: ["whatsapp"]
+    build:
+      context: ./bridge/whatsapp
+    restart: unless-stopped
+    depends_on:
+      - orchestrator
+    dns:
+      - ${DIBBLER_DNS_PRIMARY:-1.1.1.1}
+      - ${DIBBLER_DNS_SECONDARY:-8.8.8.8}
+    environment:
+      DIBBLER_BASE_URL: http://orchestrator:8787
+      DIBBLER_WHATSAPP_BRIDGE_TOKEN: ${DIBBLER_WHATSAPP_BRIDGE_TOKEN:-}
+      WA_AUTH_ROOT: /data
+      WA_PORT: 8791
+      WA_LOG_LEVEL: ${DIBBLER_WHATSAPP_LOG_LEVEL:-info}
+    volumes:
+      - whatsapp-auth:/data
+    networks:
+      - default
+
+volumes:
+  pgdata:
+  documents:
+  chat-images:
+  orchestrator-logs:
+  whatsapp-auth:
+
+networks:
+  sandbox-net:
+    internal: true

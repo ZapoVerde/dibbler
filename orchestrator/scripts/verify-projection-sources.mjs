@@ -145,7 +145,7 @@ if (!emailClassifiedEventsSource) {
 
 // --- 5. the SEQTA source guards its table rather than assuming it ---------------------------------
 if (seqtaContactsSource) {
-  const source = read(`${seqta.root}/seqta/src/projection/contacts.ts`);
+  const source = readFileSync(join(seqta.dir, 'src', 'projection', 'contacts.ts'), 'utf8');
   assert(
     source.includes('tableExists(session') && source.includes('seqta_lessons'),
     'the package source still checks its table exists, so an enabled package on a mid-deploy database degrades instead of failing the batch',
@@ -161,7 +161,7 @@ if (seqtaContactsSource) {
 // asserted whether or not it is linked: they are about core, not about the checkout.
 {
   if (email) {
-    const source = read(`${email.root}/email/src/projection/emailEvents.ts`);
+    const source = readFileSync(join(email.dir, 'src', 'projection', 'emailEvents.ts'), 'utf8');
     assert(
       /pluginId:\s*'email'/.test(source),
       'the email source declares its owning package, so a disabled Email is absent from the composed list',

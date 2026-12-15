@@ -1,0 +1,8 @@
+# Quickstart migration image: carries core and package migrations, then applies pending ones once
+# Postgres is healthy. No host bind mounts are needed.
+FROM pgvector/pgvector:pg16
+COPY db /db
+COPY plugins /plugins
+COPY plugins-ext /plugins-ext
+COPY scripts/quickstart-migrate.sh /quickstart/quickstart-migrate.sh
+ENTRYPOINT ["bash", "/quickstart/quickstart-migrate.sh"]

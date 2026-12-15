@@ -1,0 +1,5 @@
+# Quickstart Postgres image: bake the initdb stream and checks into the image so the stack needs
+# no host bind mounts and can run from any directory.
+FROM pgvector/pgvector:pg16
+COPY db/initdb /docker-entrypoint-initdb.d
+COPY db/checks /checks

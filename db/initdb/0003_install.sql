@@ -6554,6 +6554,35 @@ update tool_calls set tool_name = 'delete_workspace_memory' where tool_name = 'd
 commit;
 
 
+-- ===== [core] 0160_missing_table_metadata.sql =====
+
+-- Backfill table ownership and the missing comment for a handful of core tables added after 0119.
+--
+-- 0119 seeded table_ownership before these tables existed; later migrations created them without
+-- adding their ownership row (and 0157 renamed household_memory to workspace_memory without moving
+-- its ownership row). The deployed table-metadata check requires every public table to have both
+-- an ownership row and a comment, so a fresh install failed that check on them.
+
+begin;
+
+update table_ownership
+   set table_name = 'workspace_memory'
+ where table_name = 'household_memory';
+
+insert into table_ownership (table_name, plugin_id, purge_order, droppable) values
+  ('workspace_memory',   null, 100, true),
+  ('vision_connections', null, 100, true),
+  ('recipe_batches',     null, 100, true),
+  ('recipe_versions',    null, 100, true),
+  ('chat_themes',        null, 100, true)
+on conflict (table_name) do nothing;
+
+comment on table chat_themes is
+  'Per-chat generated backdrop themes and their image-path/status lifecycle.';
+
+commit;
+
+
 -- ===== ledger: every migration this install supersedes =====
 
 insert into applied_migrations (plugin_id, filename, checksum, duration_ms)
@@ -6671,5 +6700,6 @@ values
 ('core', '0155_backfill_version_parents.sql', '9e8c2af8fe6a8eff959c685cd6b8b08aeeef99c81699fe1f1feb255547210fd0', 0),
 ('core', '0156_checklist_timezone_default.sql', 'd417a1fb7fc835c18f1576baf6648d2c9e79885ffac7479e64c803b8cd37f460', 0),
 ('core', '0157_rename_household_vocabulary.sql', '75a7f72c20a3313964ffb50bf836a049d767b196c795151b4ebe8391b4bafda6', 0),
+('core', '0160_missing_table_metadata.sql', '774c18c7a3bb04994fe12240a8a29572fa4be344cc23eac31458281ecc84516b', 0),
 ('core', '9999_record_initdb_ledger.sh', '6e1e6cbbe64c756d3bc52c4415528fbdf009fb62827cbd87398a2658d2e03112', 0)
 on conflict (plugin_id, filename) do nothing;
