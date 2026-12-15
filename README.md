@@ -1,12 +1,14 @@
 # Dibbler
 
-**Bring your interfaces. Drive them in conversation.**
+Dibbler is a self-hosted, multi-user platform that brings together the interfaces
+you already use, from GitHub and Notion to your calendar, WhatsApp, recipes,
+receipts, and other single-purpose sites and tools.
 
-Dibbler is a self-hosted, multi-user place to bring the interfaces you already use — GitHub,
-Notion, your calendar, WhatsApp, recipes, receipts, and other single-purpose sites and tools.
-Instead of going to each one yourself, you describe what you want in one conversation and the
-agent drives them for you. They all share one PostgreSQL database, so the agent can connect
-what happens across them. It runs on your hardware, with the model you choose.
+Instead of going to each one yourself, you describe what you want in
+conversation and the agent drives them for you. They all share one PostgreSQL
+database, so the agent can connect what happens across them.
+
+It runs on your hardware, with the model you choose.
 
 ## What it does
 
@@ -34,12 +36,6 @@ finds a sundried tomato one-pot pasta, and suggests that instead. When you agree
 the recipe, scales it to the right number of people, fills in the meal plan, and builds the
 shopping list. At the shops you tick items off, then photograph the receipt; the agent itemises
 it, so later you can see what each meal actually cost.
-
-## One database, one agent
-
-There is no separate integration silo for every app. The interfaces write into one schema,
-and the agent's tools share it — so a receipt feeds the timeline, the timeline is about a
-person, and that person is on the calendar.
 
 ## Your data, your model
 
