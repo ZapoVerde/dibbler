@@ -8,7 +8,7 @@
 #
 # --- Which copy is authoritative (changed 2026-12-06) ---
 # The ciphertext lives in its OWN private repo, checked out as a sibling of this one
-# ($WORKSPACE_ROOT/dibbler-secrets). It was committed here between 82ff26c and now, for a real
+# ($WORKSPACE_ROOT/secrets). It was committed here between 82ff26c and now, for a real
 # reason — it was the only copy, and the age key and every offsite backup lived on the same disk —
 # but committing it to the application repo also meant shipping the key inventory, the age
 # recipient and the PC Door token the moment that repo went public. A private sibling repo keeps
@@ -34,7 +34,7 @@ set -euo pipefail
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORKSPACE_ROOT="$(cd "$REPO_ROOT/.." && pwd)"
 STACKS_DIBBLER="$WORKSPACE_ROOT/stacks/dibbler"
-SECRETS_DIR="${DIBBLER_SECRETS_DIR:-$WORKSPACE_ROOT/dibbler-secrets}"
+SECRETS_DIR="${DIBBLER_SECRETS_DIR:-$WORKSPACE_ROOT/secrets}"
 CIPHERTEXT_SOURCE="$SECRETS_DIR/secrets.enc.env"
 CIPHERTEXT_STACK="$STACKS_DIBBLER/secrets.enc.env"
 

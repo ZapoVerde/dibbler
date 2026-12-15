@@ -15,7 +15,7 @@ plugins-ext/*
 !plugins-ext/README.md
 
 # The deployment's secrets live in their own private repo, checked out as a sibling of this one
-# (../dibbler-secrets). They are never part of this tree — see scripts/secrets.sh and SECURITY.md.
+# (../secrets). They are never part of this tree — see scripts/secrets.sh and SECURITY.md.
 # Listed by name rather than by wildcard so a stray decrypted copy in the tree is still a loud
 # `git status` entry rather than silently ignored.
 secrets.enc.env

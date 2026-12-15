@@ -129,11 +129,11 @@ Then encrypt it. The ciphertext is kept out of this repo deliberately, in its ow
 age-keygen -o ~/dibbler-age-key.txt          # KEEP THIS OFF THE HOST — see step 7
 age-keygen -y ~/dibbler-age-key.txt          # prints the public key
 export PATH="$HOME/.local/bin:$PATH"   # or wherever you unpacked them
-mkdir -p ../dibbler-secrets                  # sibling of the repo, like ../stacks
+mkdir -p ../secrets                  # sibling of the repo, like ../stacks
 sops --encrypt --age <age-public-key> \
   --input-type dotenv --output-type dotenv /tmp/dibbler-first.env \
-  > ../dibbler-secrets/secrets.enc.env
-chmod 600 ../dibbler-secrets/secrets.enc.env
+  > ../secrets/secrets.enc.env
+chmod 600 ../secrets/secrets.enc.env
 shred -u /tmp/dibbler-first.env
 ```
 
@@ -142,14 +142,14 @@ file is not in this one: it is the only copy of every value the stack runs on, a
 is what stops a dead disk from taking the backup set with it.
 
 ```bash
-git -C ../dibbler-secrets init
-git -C ../dibbler-secrets add -A
-git -C ../dibbler-secrets commit -m "Initial deployment secrets"
-git -C ../dibbler-secrets remote add origin <private-repo-url>
-git -C ../dibbler-secrets push -u origin HEAD
+git -C ../secrets init
+git -C ../secrets add -A
+git -C ../secrets commit -m "Initial deployment secrets"
+git -C ../secrets remote add origin <private-repo-url>
+git -C ../secrets push -u origin HEAD
 ```
 
-`scripts/secrets.sh` and `scripts/deploy.sh` find it at `../dibbler-secrets`; set
+`scripts/secrets.sh` and `scripts/deploy.sh` find it at `../secrets`; set
 `DIBBLER_SECRETS_DIR` if you put it elsewhere. The age private key never goes in that repo — it
 stays at `~/dibbler-age-key.txt` and off the host entirely (step 7).
 
@@ -158,7 +158,7 @@ stays at `~/dibbler-age-key.txt` and off the host entirely (step 7).
 `scripts/secrets.sh` resolves the deploy tree from its own location, so it runs from the repo root.
 
 The deploy tree has not been populated yet — step 2 stopped before that. This deploy does it: the
-tree sync, then the ciphertext copied in from `../dibbler-secrets`, then the schema.
+tree sync, then the ciphertext copied in from `../secrets`, then the schema.
 
 ```bash
 export SOPS_AGE_KEY_FILE=~/dibbler-age-key.txt
@@ -242,7 +242,7 @@ Then, signed in as the first admin:
 `~/dibbler-age-key.txt` now decrypts `secrets.enc.env` **and** every backup this stack will ever
 produce. Keep a copy off this host — a stolen host should not yield a readable backup. Keep a second copy off this host: a recovery email or a printed copy is enough.
 
-The ciphertext itself lives in the private `../dibbler-secrets` repo you created in step 3. It is
+The ciphertext itself lives in the private `../secrets` repo you created in step 3. It is
 **not** in this repository, and it should not go into a fork or a public mirror of it. `deploy.sh`
 copies it into the deploy tree on every deploy, so the secrets repo is what you keep backed up and
 pushed; the deploy-tree copy is disposable.

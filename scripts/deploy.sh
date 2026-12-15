@@ -78,7 +78,7 @@ fi
 # (docs/install.md step 3 creates it) nor a deploy tree, so it is fatal there too — but an
 # established deployment may legitimately be running an existing deploy-tree copy while the sibling
 # checkout is missing for reasons that are not a bug, so that case warns and continues.
-SECRETS_DIR="${DIBBLER_SECRETS_DIR:-$WORKSPACE_ROOT/dibbler-secrets}"
+SECRETS_DIR="${DIBBLER_SECRETS_DIR:-$WORKSPACE_ROOT/secrets}"
 CIPHERTEXT_SOURCE="$SECRETS_DIR/secrets.enc.env"
 CIPHERTEXT_STACK="$STACKS_DIBBLER/secrets.enc.env"
 if [ ! -f "$CIPHERTEXT_SOURCE" ]; then
