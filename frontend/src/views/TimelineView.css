@@ -1,0 +1,52 @@
+/* Timeline: filters above the shared EventList block. */
+
+.timeline-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.timeline-subtitle {
+  margin: 0.35rem 0 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.timeline-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-shrink: 0;
+}
+
+.timeline-filters {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.timeline-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+  min-width: 11rem;
+}
+
+.timeline-status {
+  margin: 0;
+  color: var(--color-success);
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.timeline-error {
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md, 8px);
+  color: var(--color-danger);
+  padding: 0.6rem 0.8rem;
+  font-size: var(--font-size-sm, 0.86rem);
+}

@@ -1,0 +1,250 @@
+.sidebar {
+  width: 16rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border-right: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.sidebar.collapsed {
+  width: 2.6rem;
+}
+
+/* Mobile: the rail is an overlay drawer, not a permanent column. Collapsed means gone entirely —
+   no 2.6rem sliver — since its "summoning arrow" now lives in the shared second title bar
+   (ViewTitleBar.css) instead of taking up its own strip of screen. Expanded, it floats above the
+   view rather than pushing it over (position: fixed takes it out of the .app flex flow, so
+   .app-main always gets full width on mobile regardless of this state). It starts below both the
+   main tab strip and the second title bar. */
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: calc(var(--topbar-height) * 2);
+    left: 0;
+    bottom: 0;
+    width: 17rem;
+    max-width: 85vw;
+    z-index: var(--z-drawer);
+    box-shadow: var(--elevation-drawer);
+  }
+
+  .sidebar.collapsed {
+    width: 0;
+    box-shadow: none;
+  }
+
+  .sidebar.collapsed .sidebar-header {
+    display: none;
+  }
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--topbar-height);
+  padding: 0 var(--space-3);
+  flex-shrink: 0;
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.sidebar.collapsed .sidebar-header {
+  justify-content: center;
+}
+
+.sidebar-title {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.sidebar-toggle {
+  flex-shrink: 0;
+}
+
+.sidebar-content {
+  flex: 1;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-browser {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-3);
+}
+
+.sidebar-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+
+.sidebar-search {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-base);
+}
+
+.sidebar-import {
+  margin-bottom: var(--space-2);
+}
+
+/* The create action fills the rail: it is the one thing a browser exists to let you do. Shape and
+   colour come from Button's outline-create variant. */
+.sidebar-import > .btn {
+  width: 100%;
+}
+
+.sidebar-import-form {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.4rem;
+}
+
+.sidebar-tag-section {
+  margin-bottom: 0.5rem;
+}
+
+.sidebar-tag-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.3rem 0.1rem;
+  font: inherit;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.sidebar-tag-toggle:hover {
+  color: var(--color-text-primary);
+}
+
+.sidebar-tag-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+
+.sidebar-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.sidebar-group {
+  margin-bottom: 0.3rem;
+}
+
+.sidebar-group-name {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 0.5rem 0.4rem 0.2rem;
+}
+
+.sidebar-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-2);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+  transition: var(--transition-control);
+}
+
+.sidebar-row:hover {
+  background: var(--color-hover-surface);
+}
+
+.sidebar-row.active {
+  background: var(--color-accent-subtle);
+  color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.sidebar-row-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* "Shared by Alice" on a list someone else owns — a hint, not a control. */
+.sidebar-row-meta {
+  flex-shrink: 0;
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-regular);
+}
+
+.sidebar-row-favorite {
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  min-height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+  padding: 0;
+  line-height: 1;
+}
+
+.sidebar-row-favorite.active {
+  color: var(--color-accent);
+}
+
+.sidebar-row-favorite:hover {
+  color: var(--color-accent);
+}
+
+.sidebar-row-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  min-height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+  padding: 0;
+  visibility: hidden;
+}
+
+.sidebar-row:hover .sidebar-row-delete,
+.sidebar-group-name:hover .sidebar-row-delete {
+  visibility: visible;
+}
+
+/* A touch screen has no hover, so an action that only appears on hover is unreachable there. */
+@media (hover: none) {
+  .sidebar-row-delete {
+    visibility: visible;
+  }
+}
+
+.sidebar-row-delete:hover {
+  color: var(--color-danger);
+}

@@ -1,0 +1,25 @@
+{
+  "name": "dibbler",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "workspaces": [
+    "orchestrator",
+    "plugins/*",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "bash scripts/dev.sh",
+    "watch": "bash scripts/watch.sh",
+    "new:plugin": "node scripts/new-plugin.mjs",
+    "deploy": "bash scripts/deploy.sh",
+    "build": "npm run build --workspace=@dibbler/orchestrator && npm run build --workspaces --if-present",
+    "check": "npm run build --workspace=@dibbler/orchestrator && npm run check --workspaces --if-present",
+    "verify": "npm run build && npm run verify --workspaces --if-present"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2",
+    "@types/node": "^22.0.0"
+  }
+}

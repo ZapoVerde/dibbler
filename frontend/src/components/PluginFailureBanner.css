@@ -1,0 +1,49 @@
+/**
+ * @stamp 2026-11-12
+ * @file frontend/src/components/PluginFailureBanner.css
+ * @architectural-role Pure Presentation — the failed-package notice's one row
+ * @description
+ * Amber rather than red: a skipped package is a capability missing, not an active fault, and the app
+ * is working. Sits between the tab strip and the rails so it is in the reading path without pushing
+ * the whole shell down on a healthy install (it renders nothing at all then).
+ *
+ * @contract
+ *   assertions:
+ *     purity:          pure (CSS)
+ *     state_ownership: []
+ *     external_io:     []
+ */
+
+.plugin-failure-banner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-4);
+  /* Amber: a skipped package is a capability missing, not an active fault. No dedicated
+     warning-surface token exists, so this is the one place a literal is used — with the token for the
+     text colour, which is the part that has to stay legible in both themes. */
+  background: color-mix(in srgb, var(--color-warning) 12%, var(--color-bg-surface));
+  color: var(--color-warning);
+  border-bottom: 1px solid var(--color-border);
+  font-size: var(--font-size-sm);
+}
+
+.plugin-failure-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* The loader's reason can be long (a stack-shaped message); one line, ellipsised, with the full text
+   in the title attribute so hovering still gives a person the whole thing. */
+.plugin-failure-reason {
+  display: inline-block;
+  max-width: 60ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.plugin-failure-more {
+  opacity: 0.8;
+}

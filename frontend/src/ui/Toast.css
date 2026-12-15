@@ -1,0 +1,92 @@
+/* Toasts — the one transient-notification surface. The stack sits on the toast rung of the
+   z-index ladder (above modals and sheets), bottom-right on a wide screen and full-width above the
+   thumb on a phone. Colours and motion come from tokens; the tone is a left rule rather than a
+   filled card, so a destructive message does not become the loudest thing on the page. */
+
+.toast-stack {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  width: min(24rem, calc(100vw - var(--space-6)));
+  /* The empty stack must never intercept a click; each toast opts back in. */
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  padding-left: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elevation-popover);
+  color: var(--color-text-primary);
+  pointer-events: auto;
+  cursor: pointer;
+  animation: toast-in var(--duration-base) var(--ease-out);
+}
+
+.toast--success {
+  border-left-color: var(--color-success);
+}
+
+.toast--danger {
+  border-left-color: var(--color-danger);
+}
+
+.toast-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.15rem;
+}
+
+.toast-message {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+}
+
+.toast-detail {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-snug);
+  overflow-wrap: anywhere;
+}
+
+.toast-action {
+  flex-shrink: 0;
+}
+
+.toast-close {
+  flex-shrink: 0;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.4rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .toast-stack {
+    right: var(--space-3);
+    left: var(--space-3);
+    bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+    width: auto;
+  }
+}

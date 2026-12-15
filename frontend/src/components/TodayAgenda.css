@@ -1,0 +1,43 @@
+/* Layout only — the uppercase label treatment and the source dot now come from ui/.
+   See ../../ui/README.md. */
+
+.today-agenda {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0 1rem;
+}
+
+.today-agenda h3 {
+  margin: 0 0 0.5rem;
+  text-align: center;
+}
+
+.today-agenda-empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  text-align: center;
+  margin: 0;
+}
+
+.today-agenda ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.today-agenda-event {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.today-agenda-time {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  min-width: 5.5rem;
+}
+
+.today-agenda-title {
+  flex: 1;
+}

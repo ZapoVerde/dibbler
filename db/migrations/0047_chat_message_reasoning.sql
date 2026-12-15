@@ -1,0 +1,22 @@
+-- Provider-native reasoning ("thinking") text for an assistant row — applied by hand, same as
+-- 0004/0009/0036/0046/etc:
+--   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0047_chat_message_reasoning.sql
+--
+-- Why a column instead of folding reasoning into content? They are different things. content is
+-- the reply the user reads and the history every later turn is built from; reasoning is what the
+-- model thought on the way to it (DeepSeek/xAI `reasoning_content`, OpenRouter `reasoning`,
+-- Anthropic `thinking` blocks — io/llm/types.ts's LlmTurn.reasoning). Keeping it separate means it
+-- can be persisted and shown as a "thinking" disclosure without ever being sent back as a prior
+-- assistant message, which is what would happen if it were concatenated into content. The turn
+-- path already drops reasoning before building replayed history (orchestrator/loop.ts); this
+-- column is storage, not a second channel into the prompt.
+--
+-- Nullable on purpose: NULL for every user row (a user has no provider reasoning) and for any
+-- assistant reply whose provider exposed none. It is not an empty string in either case, so
+-- "has reasoning" is a plain `reasoning is not null` check.
+--
+-- No grant/RLS changes: chat_sessions/chat_messages' existing user_scoped policy is row-based and
+-- already covers every column, and 0002's default privileges plus 0009's explicit grant already
+-- give dibbler_app select/insert/update/delete on the table. This is an additive column only.
+
+alter table chat_messages add column if not exists reasoning text;

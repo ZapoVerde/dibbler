@@ -1,0 +1,83 @@
+name: verify
+
+# Two gates, both runnable on a fresh clone with no deployment around it:
+#
+#   suite     the repository's own `npm run verify` (build, unit/contract checks across every
+#             package present in the tree)
+#   baseline  a fresh install and a migration replay build the same schema — the claim a release
+#             tag makes to a stranger installing from scratch (db/README-schema.md)
+#
+# The baseline job uses the same pgvector image the compose file does, so the SQL it runs is the
+# SQL a real install runs.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run verify
+      # The generated install file must match db/migrations and the shell steps beside it.
+      # A public tree carries the generic core-only install file and can check it directly. A
+      # deployment checkout carries linked drop-in package migrations that a clean clone cannot
+      # regenerate, so check the exported public tree instead (which also exercises the export).
+      - name: Generated install file matches db/migrations
+        run: |
+          if [ -x scripts/release/build-release-tree.sh ]; then
+            rm -rf /tmp/release-check
+            scripts/release/build-release-tree.sh /tmp/release-check
+            ( cd /tmp/release-check && scripts/release/build-baseline.sh --check )
+          else
+            scripts/release/build-baseline.sh --check
+          fi
+
+  baseline:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: proof
+          POSTGRES_PASSWORD: proof
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U proof -d postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      PGHOST: localhost
+      PGUSER: proof
+      PGPASSWORD: proof
+      DIBBLER_BASELINE_ADMIN_DB: postgres
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      # Writes a fresh snapshot and proves it matches the committed one, then proves the install
+      # path and the replay path agree. A deployment checkout exports the public tree first (its
+      # committed schema snapshot is the live deployment, not the generic core install); a public
+      # tree proves itself directly.
+      - name: Prove fresh install and replay agree
+        run: |
+          if [ -x scripts/release/build-release-tree.sh ]; then
+            rm -rf /tmp/release-tree
+            scripts/release/build-release-tree.sh /tmp/release-tree
+            scripts/release/verify-baseline.sh --tree /tmp/release-tree --schema-out /tmp/schema.sql
+          else
+            scripts/release/verify-baseline.sh --schema-out /tmp/schema.sql --compare db/schema.sql
+          fi

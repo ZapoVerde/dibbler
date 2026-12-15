@@ -1,0 +1,78 @@
+/* Layout only for the daily-brief checklist card. Colour/shape come from ui/. */
+
+.daily-checklists {
+  width: 100%;
+  max-width: 28rem;
+  padding: 0 1rem;
+}
+
+.daily-checklists-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+
+.daily-checklists h3 {
+  margin: 0;
+}
+
+/* The brief shows only what is live right now; this is the one way to ask "and the rest?" */
+.daily-checklists-manage {
+  flex-shrink: 0;
+}
+
+.daily-checklist {
+  padding: 0.35rem 0;
+}
+
+.daily-checklist + .daily-checklist {
+  border-top: 1px solid var(--color-border-subtle);
+  margin-top: 0.35rem;
+}
+
+.daily-checklist-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.daily-checklist-title {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.daily-checklist-window {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-2xs);
+  white-space: nowrap;
+}
+
+.daily-checklist ul {
+  list-style: none;
+  padding: 0;
+  margin: 0.2rem 0 0;
+}
+
+.daily-checklist li label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: 0.15rem 0;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+  cursor: pointer;
+}
+
+.daily-checklist li input {
+  margin-top: 0.15rem;
+  accent-color: var(--color-accent);
+}
+
+.daily-checklist li.is-done span {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+}

@@ -1,0 +1,20 @@
+.disabled-plugin-view {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-6);
+  min-height: 40vh;
+}
+
+.disabled-plugin-view .empty-state {
+  max-width: 34rem;
+}
+
+.disabled-plugin-view .empty-state p + p {
+  margin-top: var(--space-2);
+}
+
+.disabled-plugin-view-hint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+}

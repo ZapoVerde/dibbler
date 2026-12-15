@@ -1,0 +1,41 @@
+/* The closed backdrop palette. One rule per id, each three translucent tints derived from the
+   existing theme tokens — no new colour values, no arbitrary CSS from a caller. `ChatBackdrop`
+   paints them; `ChatSettingsBackground` shows the same vars in its swatches.
+
+   The ids here must match CHAT_BACKDROPS in backdrops.ts; verify-chat-backdrop.mjs checks that. */
+
+.chat-backdrop--dawn {
+  --bd-a: color-mix(in srgb, var(--color-secondary) 24%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-warning) 16%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-accent) 9%, transparent);
+}
+
+.chat-backdrop--meadow {
+  --bd-a: color-mix(in srgb, var(--color-success) 20%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-tertiary) 16%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-accent) 8%, transparent);
+}
+
+.chat-backdrop--fjord {
+  --bd-a: color-mix(in srgb, var(--color-accent) 22%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-tertiary) 14%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-text-muted) 8%, transparent);
+}
+
+.chat-backdrop--dusk {
+  --bd-a: color-mix(in srgb, var(--color-accent) 20%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-tertiary) 16%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-secondary) 8%, transparent);
+}
+
+.chat-backdrop--ember {
+  --bd-a: color-mix(in srgb, var(--color-danger) 18%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-secondary) 16%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-warning) 8%, transparent);
+}
+
+.chat-backdrop--paper {
+  --bd-a: color-mix(in srgb, var(--color-text-muted) 12%, transparent);
+  --bd-b: color-mix(in srgb, var(--color-secondary) 8%, transparent);
+  --bd-c: color-mix(in srgb, var(--color-border) 10%, transparent);
+}

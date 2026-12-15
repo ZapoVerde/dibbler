@@ -1,0 +1,386 @@
+/* The recipes landing board. Layout and spacing only — the card shape, chips, inputs, empty state,
+   modal and the rating stars all come from ui/ or their own component. See ui/README.md. */
+
+.recipes-board {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.recipes-board-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.recipes-board-title {
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* The control block stays under the title while the grid scrolls — on a phone the search box is the
+   one thing worth keeping in reach on a long list. */
+.recipes-board-controls {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+  background: var(--color-bg-canvas);
+}
+
+.recipes-search {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.recipes-tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  order: 3;
+  flex-basis: 100%;
+}
+
+.recipes-tags-toggle {
+  flex: 0 0 auto;
+}
+
+.recipe-tag-count {
+  margin-left: var(--space-1);
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The active-filter line: the only place the two kinds of filter are named in words. "not X" is
+   unambiguous in a way a tinted chip is not, which is why an exclusion is spelled out here even
+   though the chip for it is coloured. */
+.recipes-active-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+}
+
+.recipes-active-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 0;
+  padding: 0.05rem var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  line-height: 1.6;
+}
+
+.recipes-active-chip.is-include {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.recipes-active-chip.is-exclude {
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  text-decoration: line-through;
+}
+
+@media (hover: none) {
+  /* Same reason Chip grows: a thumb needs a target, and this line is where a filter is undone. */
+  .recipes-active-chip {
+    min-height: var(--control-height-sm);
+    line-height: 1;
+  }
+}
+
+.recipes-board-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.recipes-clear {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font-size: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Both selects sit at the right of the status line; the sort is last so the two read as a pair of
+   view options rather than as two unrelated controls at opposite ends of a row. */
+.recipes-rating-filter {
+  margin-left: auto;
+}
+
+.recipes-rating-filter,
+.recipes-sort {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.recipes-sort-label {
+  text-transform: uppercase;
+  letter-spacing: var(--label-letter-spacing);
+  font-size: var(--font-size-2xs);
+}
+
+.recipes-rating-filter select,
+.recipes-sort select {
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-base);
+  padding: 0 var(--space-2);
+}
+
+.recipe-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.recipe-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elevation-card);
+}
+
+.recipe-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+/* The title is the card's own open action, so it is a real button that happens to look like a
+   heading. It is not a link: there is no URL for a recipe, the tab is the navigation. */
+.recipe-card-title {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
+  text-align: left;
+  color: var(--color-text-primary);
+  overflow-wrap: anywhere;
+}
+
+.recipe-card-title:hover {
+  color: var(--color-accent);
+}
+
+/* The favourite is a heart now that the stars have taken the star glyph: two different questions
+   cannot share one symbol. */
+.recipe-card-star {
+  flex: 0 0 auto;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-faint);
+}
+
+.recipe-card-star.is-on {
+  color: var(--color-danger);
+}
+
+/* The rating row is its own line so a card never reflows when a score changes. */
+.recipe-card-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+}
+
+.recipe-card-unrated {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+  text-transform: uppercase;
+  letter-spacing: var(--label-letter-spacing);
+}
+
+.recipe-card-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.recipe-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+
+/* A tag on a card is a filter shortcut, not decoration: tapping it narrows the board. Kept as a
+   bare text button so a card full of tags does not read as a card full of controls. */
+.recipe-card-tag {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+}
+
+.recipe-card-tag:hover,
+.recipe-card-tag.is-on {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.recipe-card-tag.is-excluded {
+  color: var(--color-warning);
+  text-decoration: line-through;
+}
+
+/* --- phone: the tag sheet -------------------------------------------------------------- */
+
+.recipes-tag-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  /* The primitive caps the width but not the height; a long tag vocabulary must scroll rather than
+     run off a phone. */
+  max-height: min(80vh, 32rem);
+  max-width: min(26rem, calc(100vw - var(--space-6)));
+}
+
+.recipes-tag-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.recipes-tag-sheet-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+
+.recipes-tag-sheet-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-1) 0;
+}
+
+.recipes-tag-sheet-name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Three states, two controls: "include" and "exclude" are each their own toggle, so neither state
+   depends on explaining a cycle to someone holding a phone. */
+.recipes-tag-sheet-states {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+}
+
+.recipes-tag-state {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-2xs);
+}
+
+.recipes-tag-state.is-include.is-on {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.recipes-tag-state.is-exclude.is-on {
+  border-color: var(--color-warning);
+  background: var(--color-bg-panel);
+  color: var(--color-warning);
+  text-decoration: line-through;
+}
+
+.recipes-tag-sheet-empty {
+  padding: var(--space-3) var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* --- the import dialog ---------------------------------------------------------------- */
+
+.recipes-import {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: min(32rem, calc(100vw - var(--space-6)));
+}
+
+.recipes-import-title {
+  margin: 0;
+}
+
+.recipes-import-hint {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.recipes-import-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.recipes-import-field textarea {
+  resize: vertical;
+}
+
+.recipes-import-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+@media (max-width: 640px) {
+  .recipe-card-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .recipes-import-actions > button {
+    flex: 1;
+  }
+}

@@ -1,0 +1,58 @@
+/* Text primitives. Colours/sizes come from tokens.css; only the treatment lives here. */
+
+.section-label {
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--leading-snug);
+}
+
+.section-label--sm {
+  font-size: var(--font-size-sm);
+}
+
+.section-label--2xs {
+  font-size: var(--font-size-2xs);
+}
+
+.empty-state {
+  color: var(--color-text-muted);
+  padding: var(--space-6);
+  text-align: center;
+  line-height: var(--leading-normal);
+}
+
+/* The one ".small" treatment: the sidebar browsers' inline empty rows. */
+.empty-state--small,
+/* The bare `.small` spelling still exists at ~11 call sites; aliased here rather than renamed so a
+   migration can be incremental, and so the two colliding definitions cannot come back. */
+.empty-state.small {
+  padding: var(--space-3) var(--space-2);
+  font-size: var(--font-size-xs);
+  text-align: left;
+}
+
+.status-text {
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+}
+
+.status-text--success {
+  color: var(--color-success);
+}
+
+.status-text--muted {
+  color: var(--color-text-muted);
+}
+
+.status-text--secondary {
+  color: var(--color-text-secondary);
+}
+
+.source-dot {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  flex-shrink: 0;
+}

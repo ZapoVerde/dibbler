@@ -1,0 +1,66 @@
+/* The inline sheets a recipe page opens — the edit form and the batch form. Shared rather than
+   living in one view's stylesheet: both RecipeView and VersionView render one, and the first version
+   of this put them in VersionView.css, so the recipe page's edit form was styled only by the
+   accident of both modules being in the same bundle. */
+
+.version-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-panel);
+}
+
+.version-sheet h3 {
+  margin: 0;
+}
+
+.version-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.version-field textarea {
+  resize: vertical;
+  min-height: 5rem;
+}
+
+.version-sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.version-batches-hint {
+  margin: var(--space-1) 0 var(--space-3);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-normal);
+}
+
+/* On a phone a sheet's actions split the width, so neither is a small target. */
+@media (max-width: 768px) {
+  .version-sheet-actions > button {
+    flex: 1;
+  }
+}
+
+/* Opening above the viewport is the same as not opening. scrollIntoView gets the sheet to the top of
+   the scroll area, and this keeps the sticky title bar from covering its heading when it lands. */
+.recipe-edit-sheet {
+  scroll-margin-top: calc(var(--topbar-height) * 2);
+}
+
+/* A visual affordance that the sheet is a form that appeared, not part of the recipe: a slightly
+   raised surface and an accent edge, since it shares the panel tone with the batch list. */
+.recipe-edit-sheet {
+  border-left: 3px solid var(--color-secondary);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elevation-card);
+}

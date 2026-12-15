@@ -1,0 +1,89 @@
+/* Layout only — every colour/shape recipe that used to live here (.lists-view shell, .list-group h2,
+   .list-section h3/ul, .priority-badge, .due-badge, .add-item-form) now belongs to the ui/
+   primitives. See ../../ui/README.md. */
+
+.lists-toolbar {
+  margin-bottom: 1rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.list-heading-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.list-share-chip {
+  flex-shrink: 0;
+}
+
+.list-section h3 {
+  margin: 0.8rem 0 0.2rem;
+}
+
+/* Row = label + a trailing delete, with the inline item-controls wrapping onto their own line
+   beneath. The flex row matters: without it the label's own block box pushes the delete button
+   onto a second line, which is what made each item sit two rows apart. */
+.list-section li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.list-section li.done label {
+  text-decoration: line-through;
+  color: var(--color-text-faint);
+}
+
+.list-section label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.list-section li:hover .sidebar-row-delete {
+  visibility: visible;
+}
+
+/* "Added by Bob · Ticked by Alice" on a shared list — its own line, aligned under the label. */
+.item-attribution {
+  flex-basis: 100%;
+  margin: calc(-1 * var(--space-1)) 0 var(--space-1) 1.6rem;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.item-controls {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-1) 1.6rem;
+}
+
+/* Never squash a control's label — let it wrap onto the next line instead. */
+.item-controls button {
+  white-space: nowrap;
+}
+
+.item-controls select,
+.item-controls input {
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-base);
+  padding: 0 var(--space-2);
+}
+
+/* A button is not a text field: it keeps the dense size the row was designed around. */
+.item-controls button {
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-xs);
+  padding: 0 var(--space-2);
+}

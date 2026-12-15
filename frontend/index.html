@@ -1,0 +1,21 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f7fb">
+<title>Dibbler</title>
+<link rel="icon" type="image/svg+xml" href="/assets/dibbler.svg">
+<style>
+  /* Pre-bundle paint only. The inline script below sets the class before the app's CSS arrives; the
+     tokens then take over the same two canvas values. */
+  html { background-color: #f6f7fb; }
+  html.dark { background-color: #0e1015; }
+</style>
+<script src="/assets/theme-boot.js"></script>
+</head>
+<body>
+<div id="root"></div>
+<script type="module" src="/src/main.tsx"></script>
+</body>
+</html>

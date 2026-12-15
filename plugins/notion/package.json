@@ -1,0 +1,19 @@
+{
+  "name": "@dibbler/plugin-notion",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "verify": "npm run build && node scripts/verify-notion.mjs && node scripts/verify-notion-reconcile.mjs"
+  },
+  "dependencies": {
+    "@dibbler/orchestrator": "*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

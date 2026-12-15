@@ -1,0 +1,541 @@
+:root {
+  color-scheme: light;
+}
+
+:root.dark,
+body.dark {
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--color-bg-canvas);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Base look for every button/input/textarea/select. Kept as element rules (not a class) so a bare
+   control an un-migrated view still renders keeps working; the ui/ primitives layer the same
+   declarations on top for anything that is styled by a component. */
+button {
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  line-height: var(--leading-snug);
+  min-height: var(--control-height-md);
+  padding: 0 var(--control-pad-x-md);
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  transition: var(--transition-control);
+}
+
+button:hover {
+  background: var(--color-hover-surface);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 2px;
+}
+
+/* Checkboxes/radios are their own control shape — they get a touch target but not a field's box.
+   Text controls are 16px, not the control ladder's md: iOS Safari zooms a focused control below
+   16px, and the zoom usually survives the blur. Buttons and labels keep their own sizes. */
+input:not([type='checkbox']):not([type='radio']),
+select {
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-height: var(--control-height-md);
+  padding: 0 var(--control-pad-x-md);
+  transition: var(--transition-control);
+}
+
+textarea {
+  font-family: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  transition: var(--transition-control);
+}
+
+/* Native text affordances belong to the palette too. Without the autofill rule Chrome paints its
+   own yellow/blue field in dark mode; without the placeholder rule the UA picks a colour that is
+   not part of the scale. */
+input::placeholder,
+textarea::placeholder {
+  color: var(--color-text-faint);
+  opacity: 1;
+}
+
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+textarea:-webkit-autofill:hover,
+textarea:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px var(--color-bg-canvas) inset;
+  -webkit-text-fill-color: var(--color-text-primary);
+  caret-color: var(--color-text-primary);
+}
+
+input[type='checkbox'],
+input[type='radio'] {
+  accent-color: var(--color-accent);
+  width: 1.05rem;
+  height: 1.05rem;
+  cursor: pointer;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: var(--color-tertiary);
+  box-shadow: var(--ring-focus);
+}
+
+/* Headings map onto the type scale instead of the browser's own h1–h4 ramp, so a view that writes a
+   bare <h2> lands in the same hierarchy as one using the GroupHeading primitive. Margins are left
+   alone — those are layout, and each view already sets the spacing it wants. */
+h1,
+h2,
+h3,
+h4 {
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-tight);
+  color: var(--color-text-primary);
+}
+
+h1 {
+  font-size: var(--font-size-2xl);
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-size: var(--font-size-xl);
+  letter-spacing: -0.015em;
+}
+
+h3 {
+  font-size: var(--font-size-lg);
+}
+
+h4 {
+  font-size: var(--font-size-md);
+}
+
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbars and text selection are part of the system too — left at browser default they are the
+   loudest thing on an otherwise quiet surface. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+::selection {
+  background: var(--color-accent-subtle);
+  color: var(--color-text-primary);
+}
+
+/* Motion is a decoration here, never the message — if the OS says no, none of it runs. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+
+/* Below the full-width tab strip: the rails and the view share this row, so the sidebar's width
+   only ever shifts the content, never the tabs. */
+.app-body {
+  display: flex;
+  flex-direction: row;
+  flex: 1;
+  min-height: 0;
+}
+
+/* Shown only under the mobile breakpoint — the rail-toggle arrows and other controls that replace
+   an always-on rail once it collapses to nothing on a narrow screen. */
+.mobile-only {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-only {
+    display: inline-flex;
+  }
+}
+
+.app-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Chrome plane: one step forward of the canvas, separated by both colour and a hairline. */
+.tab-bar {
+  display: flex;
+  align-items: center;
+  height: var(--topbar-height);
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border);
+  padding: 0 var(--space-4);
+  flex-shrink: 0;
+  position: relative;
+  /* Chrome that owns a dropdown sits on the popover rung, not the nav rung: a positioned child
+     cannot escape this stacking context, so the strip itself has to outrank every surface the menu
+     can overlap — a view's sticky bar (--z-sticky) and the slide-over rails (--z-drawer). At
+     --z-nav the mobile side rail painted over the open menu. */
+  z-index: var(--z-popover);
+}
+
+/* The compact brand mark: the brain-and-gear app icon instead of the "Dibbler" word, so the tab
+   strip keeps its identity without spending a word's width on it. It is also the app menu trigger —
+   the menu surface itself lives in components/AppMenu.css, but the phone sheet is `position: fixed`
+   and the desktop card `position: absolute`, so both still anchor to this row. */
+.brand-menu {
+  position: relative;
+  flex-shrink: 0;
+  margin-right: var(--space-4);
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  height: 1.85rem;
+  min-height: 0;
+  padding: 0 var(--space-1);
+  border: none;
+  border-radius: var(--radius-sm);
+  background: none;
+  line-height: 1;
+  cursor: pointer;
+  user-select: none;
+  transition: var(--transition-control);
+}
+
+.brand-mark-icon {
+  display: block;
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+/* A visible chevron is what makes the mark read as a menu rather than a logo. */
+.brand-mark-chevron {
+  transform: rotate(90deg);
+  color: var(--color-text-faint);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.brand-mark[aria-expanded='true'] .brand-mark-chevron {
+  transform: rotate(-90deg);
+}
+
+.brand-mark:hover {
+  background: var(--color-hover-surface);
+}
+
+.brand-mark:hover .brand-mark-chevron {
+  color: var(--color-text-primary);
+}
+
+@media (max-width: 768px) {
+  .brand-menu {
+    margin-right: var(--space-2);
+  }
+}
+
+/* The left rail's mobile summon control. Shared by ViewTitleBar (non-chat tabs) and ChatView's own
+   header (chat), so it lives with the rest of the app chrome rather than in either one's stylesheet. */
+.sidebar-summon {
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+}
+
+.tab-bar nav {
+  display: flex;
+  gap: var(--space-1);
+  flex: 1;
+  overflow-x: auto;
+  min-width: 0;
+}
+
+/* A tab is a container, not a button: it holds the open control and the close control as siblings.
+   Nesting the close <span onClick> inside the tab <button> made it invalid HTML and unreachable by
+   keyboard, and the nested interactive element swallowed the tab's own click target. */
+.tab-bar .tab {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  max-width: 12rem;
+  border-bottom: 2px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  transition: var(--transition-control);
+}
+
+.tab-bar .tab:hover {
+  color: var(--color-text-primary);
+  background: var(--color-hover-surface);
+}
+
+.tab-bar .tab.active {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-accent);
+  font-weight: var(--font-weight-semibold);
+}
+
+.tab-bar .tab-open {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-3) 0 var(--space-3) var(--space-3);
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: left;
+  cursor: pointer;
+}
+
+.tab-bar .tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Unsaved work registered under this tab (a note draft, a chat composer, a prompt-stack edit).
+   The strip redraws this from lib/tabWork's revision, so it clears the moment the draft is saved
+   or discarded. Warning amber is the app's "pay attention" hue, and the dot is small enough not
+   to compete with the tab's own label. */
+.tab-bar .tab-dirty-dot {
+  flex-shrink: 0;
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-left: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--color-warning);
+}
+
+.tab-bar .tab-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  min-height: 0;
+  padding: 0 var(--space-1);
+  margin-right: var(--space-1);
+  border: none;
+  background: none;
+  border-radius: var(--radius-xs);
+  color: var(--color-text-faint);
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.tab-bar .tab-close:hover {
+  color: var(--color-danger);
+  background: var(--color-active-surface);
+}
+
+.tab-bar .tab-close:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 1px;
+}
+
+.tab-bar button.tab-new {
+  font-size: var(--font-size-lg);
+  flex-shrink: 0;
+}
+
+.tab-bar button.tab-new:hover {
+  color: var(--color-secondary);
+}
+
+/* The one visible trace of LRU eviction: a quiet readout on the right of the strip. It has to be
+   reachable but must not outrank the tabs, so it is secondary weight and never wider than a label. */
+.tab-notice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  max-width: 18rem;
+  margin-left: var(--space-3);
+  padding: var(--space-1) var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.tab-notice-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab-bar .tab-notice-undo {
+  flex-shrink: 0;
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+}
+
+.tab-bar .tab-notice-undo:hover {
+  text-decoration: underline;
+}
+
+@media (max-width: 768px) {
+  .tab-notice {
+    max-width: 9rem;
+    margin-left: var(--space-2);
+  }
+}
+
+.tab-bar .change-key {
+  font-size: var(--font-size-xs);
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  cursor: pointer;
+  white-space: nowrap;
+  margin-left: var(--space-3);
+  transition: var(--transition-control);
+}
+
+.tab-bar .change-key:hover {
+  color: var(--color-text-secondary);
+}
+
+.view-container {
+  flex: 1;
+  overflow: auto;
+  min-height: 0;
+}
+
+.view-container.hidden {
+  display: none;
+}
+
+.error-banner {
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+  padding: var(--space-2) var(--space-4);
+  margin-bottom: var(--space-4);
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
+}
+
+/* A card on the canvas rather than a bare centred form — the only screen with nothing else to
+   establish the surface stack, so it has to show the layering on its own. */
+.unlock-gate {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  background: var(--color-bg-canvas);
+}
+
+.unlock-gate form {
+  text-align: center;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--elevation-modal);
+  padding: var(--space-6) var(--space-6) var(--space-5);
+  min-width: 20rem;
+}
+
+.unlock-gate h1 {
+  font-size: var(--font-size-2xl);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.03em;
+  margin: 0 0 var(--space-5);
+}
+
+.unlock-gate label {
+  display: block;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  text-align: left;
+}
+
+.unlock-gate input {
+  font-size: var(--font-size-base);
+  min-height: var(--control-height-lg);
+  padding: 0 var(--space-3);
+  margin: var(--space-1) 0 0;
+  width: 100%;
+}
+
+/* The unlock field keeps its neutral border even while focused — the only focus cue there is the
+   teal ring. Previously this fell out of declaration order (.unlock-gate input beating input:focus);
+   stated explicitly now that the input base lives in ui/Field.css and the focus rule is stronger. */
+.unlock-gate input:focus {
+  border-color: var(--color-border);
+}
+
+.unlock-gate button {
+  font-size: var(--font-size-base);
+  min-height: var(--control-height-lg);
+  margin-top: var(--space-5);
+  width: 100%;
+}

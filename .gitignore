@@ -1,0 +1,19 @@
+node_modules
+dist
+*.log
+.env
+.env.*
+!.env.example
+.DS_Store
+__pycache__
+*.pyc
+# Drop-in packages: a checkout in its own repo is symlinked here. The seam doc is committed; the
+# children are not, because their history belongs to their own repo (docs/external-plugins.md).
+plugins-ext/*
+!plugins-ext/README.md
+
+# The deployment's secrets live in their own private repo, checked out as a sibling of this one
+# (../dibbler-secrets). They are never part of this tree — see scripts/secrets.sh and SECURITY.md.
+# Listed by name rather than by wildcard so a stray decrypted copy in the tree is still a loud
+# `git status` entry rather than silently ignored.
+secrets.enc.env

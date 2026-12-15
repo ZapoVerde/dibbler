@@ -1,0 +1,391 @@
+.promptstacks-view {
+  display: grid;
+  grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr);
+  gap: 1rem;
+  height: 100%;
+  min-height: 0;
+  padding: 1rem;
+  overflow: hidden;
+}
+
+.promptstacks-view.loading {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.promptstacks-list {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+
+.promptstacks-list-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.promptstacks-list-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.promptstacks-rows {
+  overflow-y: auto;
+  padding: 0.35rem;
+}
+
+.promptstacks-row {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.55rem 0.6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.promptstacks-row:hover {
+  background: var(--color-hover-surface);
+}
+
+.promptstacks-row.selected {
+  background: var(--color-accent-subtle);
+}
+
+.promptstacks-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.promptstacks-row-meta {
+  display: flex;
+  flex-shrink: 0;
+  gap: 0.25rem;
+}
+
+.promptstacks-chip {
+  padding: 0.1rem 0.35rem;
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-panel);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.promptstacks-chip.default {
+  color: var(--color-accent);
+}
+
+.promptstacks-editor {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+
+.promptstacks-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.promptstacks-name {
+  display: flex;
+  min-width: 15rem;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.promptstacks-name input {
+  width: 100%;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: var(--color-text-primary);
+  font-size: 1rem;
+}
+
+.promptstacks-head-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.promptstacks-saved {
+  color: var(--color-success);
+  font-size: 0.8rem;
+}
+
+.promptstacks-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.promptstacks-slots {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.promptstacks-slot {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.promptstacks-slot-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+}
+
+.promptstacks-slot-pos {
+  width: 1.6rem;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.promptstacks-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+  white-space: nowrap;
+}
+
+.promptstacks-slot-name {
+  flex: 1;
+  min-width: 8rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-primary);
+  font-size: 0.92rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.promptstacks-slot-kind {
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.promptstacks-slot-actions {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.promptstacks-slot-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0 0.7rem 0.7rem 2.3rem;
+}
+
+.promptstacks-slot-body > label,
+.promptstacks-slot-inline label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  color: var(--color-text-muted);
+  font-size: 0.78rem;
+}
+
+.promptstacks-slot-body > label input:not([type='checkbox']),
+.promptstacks-slot-inline label input:not([type='checkbox']),
+.promptstacks-slot-body > label select,
+.promptstacks-slot-body > label textarea,
+.promptstacks-add select {
+  width: 100%;
+  padding: 0.45rem 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  resize: vertical;
+}
+
+.promptstacks-slot-inline {
+  display: grid;
+  grid-template-columns: minmax(8rem, 1fr) minmax(8rem, 1fr) auto;
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.promptstacks-slot-inline .promptstacks-toggle {
+  padding-bottom: 0.55rem;
+}
+
+.promptstacks-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+}
+
+.promptstacks-add select {
+  width: auto;
+  min-width: 12rem;
+}
+
+.promptstacks-back {
+  display: none;
+  align-self: flex-start;
+  padding: 0.2rem 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.promptstacks-readonly {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-panel);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.promptstacks-info-glyph {
+  display: inline-flex;
+  width: 1.1rem;
+  height: 1.1rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-weight: var(--font-weight-semibold);
+}
+
+.promptstacks-info {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.promptstacks-info > summary {
+  display: flex;
+  width: 1.15rem;
+  height: 1.15rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  color: var(--color-text-muted);
+  font-size: 0.7rem;
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+}
+
+.promptstacks-info > summary::-webkit-details-marker {
+  display: none;
+}
+
+.promptstacks-info-pop {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  left: 0;
+  /* A disclosure popover is a dropdown: it must win against the view's own sticky bars, which is
+     the same failure the app menu had at --z-sticky. */
+  z-index: var(--z-popover);
+  width: min(22rem, 80vw);
+  padding: 0.6rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  box-shadow: var(--shadow-2);
+  font-size: var(--font-size-xs);
+  line-height: var(--leading-normal);
+}
+
+.promptstacks-slot.disabled {
+  opacity: 0.55;
+}
+
+.promptstacks-slot.bare {
+  border-color: var(--color-danger);
+}
+
+.promptstacks-slot.group-member {
+  box-shadow: inset 3px 0 hsl(var(--group-hue) 65% 55%);
+}
+
+.promptstacks-slot-group-close {
+  color: var(--color-text-muted);
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-xs);
+}
+
+.promptstacks-group-note {
+  align-self: center;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+@media (max-width: 768px) {
+  .promptstacks-view {
+    grid-template-columns: 1fr;
+  }
+
+  .promptstacks-view .promptstacks-editor,
+  .promptstacks-view .promptstacks-list {
+    min-height: 0;
+  }
+
+  .promptstacks-view.mobile-editor .promptstacks-list {
+    display: none;
+  }
+
+  .promptstacks-view:not(.mobile-editor) .promptstacks-editor {
+    display: none;
+  }
+
+  .promptstacks-view.mobile-editor .promptstacks-back {
+    display: inline-block;
+  }
+
+  .promptstacks-slot-inline {
+    grid-template-columns: 1fr;
+  }
+}

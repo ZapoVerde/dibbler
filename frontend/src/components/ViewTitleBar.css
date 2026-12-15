@@ -1,0 +1,90 @@
+/* The second title bar: names the active view at every width, not only on phones. It is the same
+   chrome plane as the tab strip (surface + hairline), one step quieter than the tab strip itself so
+   the two rows still read as one bar with a hierarchy rather than two competing headers. */
+
+.view-titlebar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--topbar-height);
+  padding: 0 var(--space-5);
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+  flex-shrink: 0;
+}
+
+.view-titlebar-title {
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.01em;
+  color: var(--color-text-primary);
+}
+
+.view-titlebar-meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  overflow: hidden;
+  margin-left: auto;
+}
+
+.view-titlebar-portal,
+.view-titlebar-updated {
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+  white-space: nowrap;
+}
+
+.view-titlebar-status {
+  flex-shrink: 0;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-xs);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.view-titlebar-status--ok {
+  color: var(--color-success);
+}
+
+.view-titlebar-status--warn {
+  color: var(--color-warning);
+}
+
+.view-titlebar-status--idle {
+  color: var(--color-text-faint);
+}
+
+/* On a phone the rail is an overlay, so the title row also has to carry its summon control. */
+@media (max-width: 768px) {
+  .view-titlebar {
+    padding: 0 var(--space-3);
+  }
+
+  .view-titlebar-meta {
+    margin-left: 0;
+  }
+}
+
+/* Trim the least important part first: portal, then updated time. The status pill never goes. */
+@media (max-width: 560px) {
+  .view-titlebar-portal {
+    display: none;
+  }
+}
+
+@media (max-width: 420px) {
+  .view-titlebar-updated {
+    display: none;
+  }
+}

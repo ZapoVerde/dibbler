@@ -1,0 +1,262 @@
+#!/usr/bin/env node
+/**
+ * @file bin/dibbler
+ * @stamp 2026-11-03
+ * @architectural-role IO Wrapper — the Dibbler operator door: one allowlisted CLI over the
+ *   existing tool surface, so an agent never needs a Postgres superuser or the age key.
+ * @description
+ * A door, not a second tool catalog. `db` verbs call the orchestrator's already-registered
+ * tools at POST /v1/tools/:name (orchestrator/src/server/openApiToolServer.ts), which run as
+ * dibbler_agent with bounded results, sql_audit, and checkpoint-gated mutations. `logs` reads
+ * the orchestrator's own bounded log file (mounted at ./orchestrator/logs). `deploy` shells to
+ * scripts/deploy.sh, which already owns the sync + sops + compose sequence.
+ *
+ * What this deliberately does NOT do:
+ * - It does not hold credentials. It authenticates with DIBBLER_API_KEY, a normal user key
+ *   mapped to a user_id in DIBBLER_API_KEYS — the same path every other client uses. The age
+ *   key is never read here; sops stays inside scripts/deploy.sh.
+ * - It does not accept secrets as arguments. Nothing that reaches this door may carry a
+ *   provider API key: a tool-call argument is persisted and replayed, so a secret must never be
+ *   one (docs/principles.md §12). Use `connection.activate` / an existing credential name.
+ * - It does not expose /v1/admin/*. That surface mutates household settings and credentials;
+ *   the door's read of configuration goes through the tools, not the admin key.
+ *
+ * Usage:
+ *   dibbler describe
+ *   dibbler db query "<sql>"
+ *   dibbler db tables
+ *   dibbler db describe <table>
+ *   dibbler logs [--tail N] [--since <iso>] [--grep <text>]
+ *   dibbler deploy preflight|status|deploy
+ *
+ * Env:
+ *   DIBBLER_API_KEY      user bearer key (required for db verbs)
+ *   DIBBLER_URL          base URL, default http://127.0.0.1:8787
+ *   DIBBLER_LOG_FILE     log path, default ./orchestrator/logs/orchestrator.log
+ *
+ * @api-declaration
+ *   main(argv) — dispatch one verb; exits non-zero on refusal. Structured JSON on stdout for
+ *   db/logs so a caller (human or agent) does not scrape prose.
+ *
+ * @contract
+ *   assertions:
+ *     purity:          impure (HTTP, filesystem, child process)
+ *     state_ownership: []
+ *     external_io:     [Dibbler HTTP, filesystem, docker via scripts/deploy.sh]
+ */
+
+import { execFileSync } from 'node:child_process';
+import { existsSync, readFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const BASE_URL = process.env.DIBBLER_URL ?? 'http://127.0.0.1:8787';
+const LOG_FILE = process.env.DIBBLER_LOG_FILE ?? join(ROOT, 'orchestrator', 'logs', 'orchestrator.log');
+
+/** The closed verb set. Anything not here is a usage error, never a passthrough. */
+const VERBS = {
+  describe: 'list the operations this door exposes and what each one reaches',
+  db: 'query and inspect the database through the agent SQL identity',
+  logs: 'read the orchestrator log file, bounded',
+  deploy: 'run preflight, status, or deploy via scripts/deploy.sh',
+};
+
+function usage(message) {
+  if (message) process.stderr.write(`dibbler: ${message}\n\n`);
+  process.stderr.write('usage: dibbler <verb> [...]\n\n');
+  for (const [verb, description] of Object.entries(VERBS)) {
+    process.stderr.write(`  ${verb.padEnd(10)} ${description}\n`);
+  }
+  process.stderr.write('\nRun `dibbler describe` for the full operation list.\n');
+  process.exit(2);
+}
+
+/** Reject anything that looks like it is being asked to carry a credential. */
+function refuseSecretArgument(value) {
+  if (typeof value !== 'string') return;
+  if (/(?:api[_-]?key|token|secret|password)\s*[:=]/i.test(value)) {
+    process.stderr.write(
+      'dibbler: refusing an argument that looks like it carries a credential.\n' +
+        'Secrets must never be tool arguments: they persist in history and replay every turn.\n',
+    );
+    process.exit(2);
+  }
+}
+
+async function callTool(name, args) {
+  const key = process.env.DIBBLER_API_KEY;
+  if (!key) {
+    process.stderr.write('dibbler: DIBBLER_API_KEY is not set; db verbs authenticate as a user.\n');
+    process.exit(2);
+  }
+  const response = await fetch(`${BASE_URL}/v1/tools/${encodeURIComponent(name)}`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify(args ?? {}),
+    signal: AbortSignal.timeout(60_000),
+  });
+  const body = await response.json().catch(() => ({ error: 'non-JSON response' }));
+  if (!response.ok) {
+    process.stderr.write(`dibbler: ${name} failed (${response.status}): ${JSON.stringify(body)}\n`);
+    process.exit(1);
+  }
+  return body;
+}
+
+function printJson(value) {
+  process.stdout.write(`${JSON.stringify(value, null, 2)}\n`);
+}
+
+/** Run git in the repo root. allowFailure returns '' instead of throwing. */
+function git(args, options = {}) {
+  try {
+    return execFileSync('git', ['-C', ROOT, ...args], { encoding: 'utf8' }).trim();
+  } catch (error) {
+    if (options.allowFailure) return '';
+    throw error;
+  }
+}
+
+function readTailLines(text, tail) {
+  const lines = text.split('\n');
+  if (lines.at(-1) === '') lines.pop();
+  return tail >= lines.length ? lines : lines.slice(-tail);
+}
+
+const commands = {
+  describe() {
+    printJson({
+      door: 'dibbler',
+      note: 'A closed set of operator verbs. No shell, no admin key, no age key.',
+      verbs: {
+        db: {
+          query: { tool: 'run_sql', args: { statement: '<one SQL statement>' } },
+          tables: { tool: 'list_tables', args: {} },
+          describe: { tool: 'describe_table', args: { table: '<name>' } },
+          note: 'Runs as dibbler_agent: no grants on provider_credentials, orchestrator_settings, users, llm_calls. Mutations are checkpoint-gated and audited.',
+        },
+        logs: {
+          args: { '--tail': 'N (default 200)', '--since': 'ISO timestamp', '--grep': 'substring' },
+          source: LOG_FILE,
+        },
+        deploy: {
+          subcommands: ['preflight', 'status', 'deploy'],
+          runs: 'scripts/deploy.sh (owns sync + sops + compose)',
+        },
+      },
+    });
+  },
+
+  async db(args) {
+    const [sub, ...rest] = args;
+    if (!sub) usage('db needs a subcommand: query | tables | describe | identity');
+
+    if (sub === 'query') {
+      const statement = rest.join(' ').trim();
+      if (!statement) usage('db query needs a SQL statement');
+      refuseSecretArgument(statement);
+      printJson(await callTool('run_sql', { statement }));
+      return;
+    }
+
+    if (sub === 'tables') {
+      printJson(await callTool('list_tables', {}));
+      return;
+    }
+
+    if (sub === 'describe') {
+      const table = rest[0];
+      if (!table) usage('db describe needs a table name');
+      printJson(await callTool('describe_table', { table }));
+      return;
+    }
+
+    if (sub === 'identity') {
+      // Intentionally absent: the orchestrator registers run_sql/list_tables/describe_table as
+      // core tools, and whoami is a plugin tool that may not be loaded. Rather than a verb that
+      // can 404 depending on plugin config, identity is proven by the results themselves — a
+      // query against provider_credentials fails if the identity is wrong.
+      usage('db identity is not exposed; assert the boundary with db/checks/verify_agent_boundary.sql');
+    }
+
+    usage(`unknown db subcommand: ${sub}`);
+  },
+
+  logs(args) {
+    let tail = 200;
+    let since;
+    let grep;
+
+    for (let index = 0; index < args.length; index++) {
+      const flag = args[index];
+      if (flag === '--tail') tail = Number(args[++index]);
+      else if (flag === '--since') since = args[++index];
+      else if (flag === '--grep') grep = args[++index];
+      else usage(`unknown logs flag: ${flag}`);
+    }
+
+    if (!Number.isFinite(tail) || tail <= 0) usage('--tail needs a positive number');
+    if (!existsSync(LOG_FILE)) {
+      process.stderr.write(`dibbler: log file not found at ${LOG_FILE}\n`);
+      process.exit(1);
+    }
+
+    let lines = readTailLines(readFileSync(LOG_FILE, 'utf8'), tail);
+    // Lines are `[<iso>] [LEVEL] message`. Compare the bracketed timestamp, not the raw line:
+    // a leading `[` sorts after any digit, so a naive string comparison would match everything.
+    if (since) lines = lines.filter((line) => (line.match(/^\[([^\]]+)\]/)?.[1] ?? '') >= since);
+    if (grep) lines = lines.filter((line) => line.includes(grep));
+
+    printJson({ source: LOG_FILE, count: lines.length, tail, since, grep, lines });
+  },
+
+  async deploy(args) {
+    const sub = args[0];
+    if (!['preflight', 'status', 'deploy'].includes(sub)) {
+      usage('deploy needs one of: preflight | status | deploy');
+    }
+
+    if (sub === 'status') {
+      const health = await fetch(`${BASE_URL}/healthz`, { signal: AbortSignal.timeout(10_000) }).then(
+        (response) => ({ health: response.ok ? 'ok' : 'unhealthy', status: response.status }),
+        (error) => ({ health: 'unreachable', status: undefined, error: String(error) }),
+      );
+      const head = git(['rev-parse', 'HEAD']);
+      const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+      const dirty = git(['status', '--porcelain']) !== '';
+      printJson({ ...health, head, branch, dirty });
+      return;
+    }
+
+    if (sub === 'preflight') {
+      // The checks deploy.sh does NOT make, and the reason the door exists: a deploy of an
+      // uncommitted or unpushed tree is the failure mode this refuses before anything runs.
+      const branch = git(['rev-parse', '--abbrev-ref', 'HEAD']);
+      const head = git(['rev-parse', 'HEAD']);
+      const dirty = git(['status', '--porcelain']) !== '';
+      const remote = git(['rev-parse', `origin/${branch}`], { allowFailure: true });
+      const issues = [];
+      if (dirty) issues.push('working tree is dirty: the deploy would ship uncommitted edits');
+      if (!remote) issues.push(`origin/${branch} is unknown: fetch before deploying`);
+      else if (remote !== head) issues.push(`HEAD (${head.slice(0, 8)}) is not origin/${branch} (${remote.slice(0, 8)}): push first`);
+      printJson({ deployable: issues.length === 0, branch, head, dirty, issues });
+      if (issues.length > 0) process.exit(1);
+      return;
+    }
+
+    // `deploy` hands off to the repository's own deploy owner, which holds the sops/age
+    // handling. The door never decrypts anything itself, so it needs no key.
+    execFileSync(join(ROOT, 'scripts', 'deploy.sh'), [], { stdio: 'inherit' });
+  },
+};
+
+async function main(argv) {
+  const [verb, ...rest] = argv;
+  if (!verb || verb === '--help' || verb === '-h') usage();
+  const command = commands[verb];
+  if (!command) usage(`unknown verb: ${verb}`);
+  await command(rest);
+}
+
+await main(process.argv.slice(2));

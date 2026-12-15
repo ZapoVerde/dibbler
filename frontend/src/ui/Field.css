@@ -1,0 +1,23 @@
+/* Input/select primitive. Owns the base shape/colors/focus ring, and the same control height the
+   Button uses so a row of controls lines up by construction. */
+
+.field {
+  font-family: inherit;
+  /* 16px, not the control ladder's md: iOS Safari zooms the viewport when a focused form control
+     computes below 16px, and the zoom often stays after blur. Buttons and labels are unaffected. */
+  font-size: var(--font-size-base);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  min-height: var(--control-height-md);
+  padding: 0 var(--control-pad-x-md);
+  transition: var(--transition-control);
+}
+
+.field:focus {
+  outline: none;
+  border-color: var(--color-tertiary);
+  box-shadow: var(--ring-focus);
+}

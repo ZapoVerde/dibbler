@@ -1,0 +1,215 @@
+/* The long-text editing surface shared by every multi-line field.
+
+   The touch policy lives here, once, rather than in the twenty stylesheets that each declare their
+   own `resize: vertical`. Three pieces:
+
+     textarea                  the native grip removed on a coarse pointer (a ~15px target no thumb
+                               can hit), drag-resize kept on desktop
+     .ui-textarea-expander     the corner control that sits where the grip was and opens the sheet
+     .ui-textarea-sheet*       the full-screen editor itself — header, text, sticky footer
+
+   `!important` on the resize rule is deliberate and is the point of putting this in the layer: a
+   central touch policy has to win over every view's own declaration or it is not a policy. This is
+   the only kind of rule in this folder that may shout. */
+
+@media (pointer: coarse) {
+  textarea {
+    resize: none !important;
+  }
+}
+
+/* The corner control sits inside the field's bottom-right, exactly where the resize grip was, so it
+   adds no obstruction that was not already there. The box is the tap target; the glyph stays quiet
+   so a form of several fields still reads as text, not as a toolbar.
+
+   It shares the sheet's rung, above every dialog: a field can live inside a modal (a settings panel,
+   the share dialog), and the control is portaled to the end of the body, so at the modal's own rung
+   DOM order would be the only thing keeping it clickable. The two never coexist — opening the sheet
+   unmounts the control — so the shared rung cannot produce a tie. */
+.ui-textarea-expander {
+  position: fixed;
+  z-index: var(--z-sheet);
+  display: grid;
+  place-items: center;
+  width: var(--tap-target-min);
+  height: var(--tap-target-min);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--color-bg-surface) 88%, transparent);
+  color: var(--color-text-muted);
+  line-height: var(--leading-none);
+  cursor: pointer;
+  touch-action: none;
+  transform: translate(calc(-100% - var(--space-1)), calc(-100% - var(--space-1)));
+  box-shadow: var(--elevation-card);
+  transition: opacity 120ms ease-out;
+}
+
+.ui-textarea-expander:hover,
+.ui-textarea-expander:focus-visible {
+  background: var(--color-hover-surface);
+  color: var(--color-text-primary);
+}
+
+/* While the reader is typing, the badge sits on the line being written. It steps aside without
+   leaving the document (so the anchor never has to be re-measured mid-keystroke) and comes back at
+   the first pause. */
+.ui-textarea-expander.is-quiet {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A mouse does not need 44px to hit a corner, and a dense desktop form should not carry a
+   thumb-sized badge on every field. The control stays the same one, just smaller. */
+@media (pointer: fine) {
+  .ui-textarea-expander {
+    width: var(--control-height-sm);
+    height: var(--control-height-sm);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-textarea-expander {
+    transition: none;
+  }
+}
+
+/* The full-screen editor. It is its own overlay rather than the shared ui/Modal because a) it must
+   sit above a dialog it was opened from (--z-sheet) and b) its body owns the viewport height so the
+   footer stays above the on-screen keyboard. Everything below is that body: a header that names the
+   field, the text, and a footer that keeps Save in reach of a thumb. */
+.ui-textarea-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  background: var(--color-scrim);
+  z-index: var(--z-sheet);
+  animation: ui-sheet-overlay-in var(--duration-base) var(--ease-out);
+}
+
+/* Full-bleed at phone width; a comfortably large dialog from the tablet breakpoint up, because a
+   sheet stretched across a 27" display is not an editor, it is a wall of text. `dvh` is the
+   mobile-correct unit and the plain `vh` is its fallback; TextareaSheet additionally writes the
+   measured visual-viewport height inline so the footer clears the on-screen keyboard. */
+.ui-textarea-sheet {
+  display: flex;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  border: 0;
+  border-radius: 0;
+}
+
+@media (min-width: 769px) {
+  .ui-textarea-sheet-overlay {
+    align-items: center;
+    padding: var(--space-6);
+  }
+
+  .ui-textarea-sheet {
+    width: min(46rem, 100%);
+    height: auto;
+    max-height: min(80vh, 56rem);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--elevation-modal);
+  }
+}
+
+.ui-textarea-sheet-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--color-bg-canvas);
+}
+
+.ui-textarea-sheet-bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right)) var(--space-2)
+    max(var(--space-3), env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+.ui-textarea-sheet-bar strong {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ui-textarea-sheet-count {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+/* 16px on purpose: a smaller field makes iOS zoom the viewport when it takes focus. */
+.ui-textarea-sheet-input {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  padding: var(--space-4);
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg-canvas);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  resize: none;
+  overflow: auto;
+}
+
+/* The textarea is full-bleed, so its focus ring would be a ring around the whole pane. The sheet
+   itself is the focused surface: the pane behind the scrim is what needs no decoration. */
+.ui-textarea-sheet-input:focus {
+  outline: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.ui-textarea-sheet-input::placeholder {
+  color: var(--color-text-faint);
+  opacity: 1;
+}
+
+.ui-textarea-sheet-footer {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: var(--space-2) max(var(--space-3), env(safe-area-inset-right))
+    max(var(--space-2), env(safe-area-inset-bottom)) max(var(--space-3), env(safe-area-inset-left));
+  border-top: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+@keyframes ui-sheet-overlay-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-textarea-sheet-overlay {
+    animation: none;
+  }
+}

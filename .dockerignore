@@ -1,0 +1,10 @@
+# The build context is the repo root, so anything not excluded here is sent to the daemon.
+#
+# The ciphertext is safe to commit (it is age-sealed), but it has no business inside an image:
+# the container receives it as a read-only file mount from the deploy tree instead, which keeps
+# rotation possible without a rebuild. Belt-and-braces — no Dockerfile instruction copies the
+# repo root today.
+secrets.enc.env
+.env
+.env.*
+node_modules

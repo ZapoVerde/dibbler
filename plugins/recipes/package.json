@@ -1,0 +1,19 @@
+{
+  "name": "@dibbler/plugin-recipes",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit && tsc --noEmit -p ui/tsconfig.json",
+    "verify": "npm run build && node scripts/verify-recipes.mjs && node scripts/verify-shopping-reconcile.mjs && node scripts/verify-meal-plan-week.mjs && node scripts/verify-meal-plan-notes.mjs && node scripts/verify-recipes-ui.mjs && node scripts/verify-recipe-versions.mjs"
+  },
+  "dependencies": {
+    "@dibbler/orchestrator": "*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

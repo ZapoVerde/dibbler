@@ -1,0 +1,213 @@
+/* Layout only. The view shell and the add-entry form come from ui/. See ../../ui/README.md. */
+
+/* --- the week slider ---------------------------------------------------------------- */
+
+/* One row: back, the week's label, forward, and (off the current week) a way home. The label is
+   the flexible element, so the arrows stay at the same place as its width changes month to month. */
+.mealplan-week {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 1rem;
+}
+
+.mealplan-week-label {
+  flex: 1;
+  text-align: center;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+}
+
+.mealplan-toolbar {
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.mealplan-toolbar button {
+  padding: 0.4rem 0.9rem;
+}
+
+/* What a removal, a clear, a move or a generation actually did. Secondary weight: it reports, it
+   does not warn. */
+.mealplan-note {
+  margin: 0 0 0.6rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+/* --- a day ------------------------------------------------------------------------- */
+
+/* The heading carries the clear action on its right, so the row reads "Fri 21 Nov        clear". */
+.mealplan-day-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-top: 0.6rem;
+  margin-bottom: 0.2rem;
+}
+
+.mealplan-day-name {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-semibold);
+}
+
+/* Today is marked on the day, not on the week: the point is to find tonight's dinner. */
+.mealplan-today .mealplan-day-name {
+  color: var(--color-accent);
+}
+
+.mealplan-today-badge {
+  margin-left: 0.5rem;
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-normal);
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mealplan-day-clear {
+  background: none;
+  border: none;
+  padding: 0;
+  min-height: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+.mealplan-day-clear:hover {
+  color: var(--color-danger);
+}
+
+/* An empty day is drawn, not skipped: "nothing planned" is information, and a week that collapses
+   its blank days cannot be read as a week. It is a button so one click aims the add form at it. */
+.mealplan-empty-day {
+  display: block;
+  width: 100%;
+  margin: 0 0 0.4rem;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+  font-style: italic;
+  cursor: pointer;
+}
+
+.mealplan-empty-day:hover {
+  color: var(--color-accent);
+}
+
+.day-group li {
+  padding: 0.25rem 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.mealplan-entry-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.mealplan-recipe-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--color-accent);
+  text-decoration: none;
+  cursor: pointer;
+  text-align: left;
+}
+
+.mealplan-recipe-link:hover {
+  text-decoration: underline;
+}
+
+/* Row actions are borderline glyphs in the same ladder as the delete cross. */
+.mealplan-action,
+.mealplan-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  min-height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+  padding: 0;
+  line-height: 1;
+}
+
+.mealplan-action:hover {
+  color: var(--color-accent);
+}
+
+.mealplan-delete:hover {
+  color: var(--color-danger);
+}
+
+.meal-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+/* The move form sits under the row it belongs to, on its own line, so the date and slot fields are
+   not squeezed into the row's name column. */
+.mealplan-move {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.4rem 0 0.6rem;
+}
+
+/* The recipe's rating on a planned meal, beside its name. Small and quiet: it is a note about the
+   dish, not a control, and a plan row's job is still "which meal". A low score is the one worth
+   seeing at a glance, so it takes the warning colour while a good one stays muted. */
+.mealplan-rating {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+}
+
+.mealplan-rating .rating-stars {
+  font-size: 0.8rem;
+}
+
+.mealplan-rating.is-low .rating-star.is-on {
+  color: var(--color-warning);
+}
+
+/* The plan row shows five stars where there is room and "3★" where there is not. The width is the
+   whole reason: a phone row already holds a recipe name, a serving count and two actions, and the
+   hollow stars are the only part of it that is not information. Switching on the breakpoint rather
+   than on the character count keeps it a layout decision, which is what it is. */
+.mealplan-rating-narrow {
+  display: none;
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 560px) {
+  .mealplan-rating-wide {
+    display: none;
+  }
+
+  .mealplan-rating-narrow {
+    display: inline;
+  }
+
+  .mealplan-rating.is-low .mealplan-rating-narrow {
+    color: var(--color-warning);
+  }
+}

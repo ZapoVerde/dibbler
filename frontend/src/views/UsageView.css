@@ -1,0 +1,647 @@
+/* Usage tab: summary + one report per call kind. Dense reporting surface, sharing the Vision /
+   Email card-and-table language rather than inventing a new one. */
+
+.usage-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+
+
+.usage-subtitle,
+.usage-hint,
+.usage-kind-description {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.usage-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.usage-controls .usage-range {
+  flex-shrink: 0;
+}
+
+/* The Household view's one-line explanation. Kept quieter than an error banner: it is context, not
+   a warning — the person seeing it already has permission by the time it renders. */
+.usage-scope-note {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-hover-surface);
+  border-radius: var(--radius-sm, 4px);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.usage-range {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 0.15rem;
+  flex-shrink: 0;
+}
+
+.usage-range-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  border-radius: var(--radius-xs);
+  padding: 0.25rem 0.6rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  cursor: pointer;
+}
+
+.usage-range-btn:hover {
+  color: var(--color-text-primary);
+}
+
+.usage-range-btn.is-active {
+  background: var(--color-bg-panel);
+  color: var(--color-text-primary);
+}
+
+.usage-tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.usage-tab {
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  padding: 0.55rem 0.8rem;
+  font-size: var(--font-size-sm, 0.86rem);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.usage-tab:hover {
+  color: var(--color-text-primary);
+}
+
+.usage-tab.is-active {
+  border-bottom-color: var(--color-accent);
+  color: var(--color-text-primary);
+}
+
+.usage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.usage-view-loading,
+.usage-empty {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm, 0.86rem);
+  margin: 0;
+}
+
+.usage-error {
+  border: 1px solid var(--color-danger);
+  border-radius: var(--radius-md, 8px);
+  color: var(--color-danger);
+  padding: 0.6rem 0.8rem;
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.usage-report {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.usage-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+@media (max-width: 760px) {
+  .usage-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.usage-kpi {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--color-bg-surface);
+  padding: 0.8rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.usage-kpi-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.usage-kpi strong {
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-kpi .usage-muted {
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.usage-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--color-bg-surface);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.usage-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.usage-card h2 {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.1rem);
+}
+
+.usage-muted {
+  color: var(--color-text-muted);
+}
+
+.usage-small {
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.usage-partial {
+  color: var(--color-warning);
+  margin-left: 1px;
+}
+
+.usage-mix {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.usage-mix-bar {
+  display: flex;
+  height: 1.1rem;
+  overflow: hidden;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-bg-panel);
+}
+
+.usage-mix-seg {
+  min-width: 2px;
+}
+
+.usage-mix-legend,
+.usage-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.usage-mix-legend strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.usage-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.usage-legend-swatch {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 2px;
+  display: inline-block;
+}
+
+.usage-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.usage-chart-note {
+  margin-left: auto;
+}
+
+.usage-chart-plot {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  min-height: 190px;
+  height: 190px;
+  overflow-x: auto;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.usage-chart-col {
+  flex: 1 0 14px;
+  min-width: 14px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  position: relative;
+}
+
+.usage-chart-track {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.usage-chart-stack {
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  border-radius: 2px 2px 0 0;
+  min-height: 0;
+}
+
+.usage-chart-seg {
+  flex-basis: 0;
+  min-height: 1px;
+}
+
+.usage-chart-label {
+  position: absolute;
+  bottom: -1.15rem;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: var(--color-text-muted);
+  font-size: 0.65rem;
+}
+
+/* Shared token-kind palette for the mix bar and the daily chart. Blue input, teal cache read,
+   amber cache write, green output, violet reasoning — drawn from the shared categorical ramp so
+   these stay the same hues in both themes, and match every other categorical surface. */
+.usage-seg-input {
+  background: var(--chart-5);
+}
+
+.usage-seg-cached {
+  background: var(--chart-2);
+}
+
+.usage-seg-cache-write {
+  background: var(--chart-3);
+}
+
+.usage-seg-output {
+  background: var(--chart-6);
+}
+
+.usage-seg-reasoning {
+  background: var(--chart-7);
+}
+
+.usage-table-wrap {
+  overflow-x: auto;
+  min-width: 0;
+}
+
+.usage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-size-sm, 0.86rem);
+  white-space: nowrap;
+}
+
+.usage-table th,
+.usage-table td {
+  border-bottom: 1px solid var(--color-border);
+  padding: 0.45rem 0.55rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.usage-table th {
+  color: var(--color-text-muted);
+  font-weight: 500;
+  font-size: var(--font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.usage-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.usage-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.usage-table-dense th,
+.usage-table-dense td {
+  padding: 0.35rem 0.45rem;
+}
+
+.usage-table tr.usage-clickable {
+  cursor: pointer;
+}
+
+.usage-table tr.usage-clickable:hover td {
+  background: var(--color-bg-panel);
+}
+
+.usage-kind-dot {
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+}
+
+.usage-kind-chat {
+  background: var(--chart-5);
+}
+
+.usage-kind-agent_routine {
+  background: var(--chart-3);
+}
+
+.usage-kind-system {
+  background: var(--chart-7);
+}
+
+.usage-model-name {
+  font-weight: 500;
+  max-width: 20rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-task {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.usage-outcome {
+  margin-left: 0.4rem;
+  border-radius: var(--radius-xs);
+  padding: 0.05rem 0.35rem;
+  font-size: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.usage-outcome-error,
+.usage-outcome-refused {
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.usage-nowrap {
+  white-space: nowrap;
+}
+
+/* --- Limits tab ------------------------------------------------------------------------------
+   One card per provider. The verdict colour is the card's left edge rather than a filled banner:
+   four loud cards would fight each other, and only the tight ones need to catch the eye. */
+
+.limits-generated {
+  margin-bottom: 0.25rem;
+}
+
+.limits-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(20rem, 1fr));
+  gap: 0.9rem;
+}
+
+.limits-card {
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-border);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--color-bg-surface);
+  padding: 0.9rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.limits-ok {
+  border-left-color: var(--chart-2);
+}
+
+.limits-watch {
+  border-left-color: var(--chart-4);
+}
+
+.limits-tight {
+  border-left-color: var(--color-warning);
+}
+
+.limits-over {
+  border-left-color: var(--color-danger);
+}
+
+.limits-unknown {
+  border-left-color: var(--color-border);
+}
+
+.limits-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.limits-card-title {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.limits-card-title h2 {
+  margin: 0;
+  font-size: var(--font-size-lg, 1.05rem);
+}
+
+.limits-plan {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.limits-verdict {
+  border-radius: var(--radius-xs);
+  border: 1px solid currentColor;
+  padding: 0.1rem 0.45rem;
+  font-size: var(--font-size-xs, 0.75rem);
+  white-space: nowrap;
+}
+
+.limits-verdict-ok {
+  color: var(--chart-2);
+}
+
+.limits-verdict-watch {
+  color: var(--chart-4);
+}
+
+.limits-verdict-tight,
+.limits-verdict-over {
+  color: var(--color-danger);
+}
+
+.limits-verdict-unknown {
+  color: var(--color-text-muted);
+}
+
+.limits-reason {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.limits-windows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.limits-window {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.limits-window-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.limits-window-label {
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.limits-window-percent {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.limits-bar {
+  position: relative;
+  height: 0.55rem;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--color-bg-panel);
+  overflow: hidden;
+}
+
+.limits-bar-fill {
+  height: 100%;
+  background: var(--color-accent);
+  border-radius: inherit;
+}
+
+.limits-watch .limits-bar-fill {
+  background: var(--chart-4);
+}
+
+.limits-tight .limits-bar-fill,
+.limits-over .limits-bar-fill {
+  background: var(--color-warning);
+}
+
+.limits-over .limits-bar-fill {
+  background: var(--color-danger);
+}
+
+/* The projected landing point. A line, not a second bar: it is the same quantity extrapolated, and
+   drawing it as a filled segment would read as usage that has already happened. */
+.limits-bar-projection {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 2px;
+  background: var(--color-text-primary);
+  opacity: 0.7;
+}
+
+.limits-window-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.limits-limited {
+  color: var(--color-danger);
+}
+
+.limits-projection,
+.limits-runway {
+  margin: 0;
+  font-size: var(--font-size-xs, 0.75rem);
+  color: var(--color-text-muted);
+}
+
+.limits-runway {
+  color: var(--color-text-primary);
+}
+
+.limits-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm, 0.86rem);
+}
+
+.limits-row-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  min-width: 4.5rem;
+}
+
+.limits-local {
+  border-top: 1px solid var(--color-border);
+  padding-top: 0.55rem;
+  font-size: var(--font-size-xs, 0.75rem);
+}

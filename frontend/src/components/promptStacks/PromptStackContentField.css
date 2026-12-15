@@ -1,0 +1,148 @@
+.stack-content-field {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  overflow-anchor: none;
+}
+
+.stack-content-field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.stack-content-field-count {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+.stack-content-field button,
+.stack-content-dialog button {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-surface);
+  color: inherit;
+  cursor: pointer;
+}
+
+.stack-content-field-inline {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 6rem;
+  padding: 0.5rem 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-text-primary);
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  resize: vertical;
+  field-sizing: content;
+}
+
+.stack-content-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+}
+
+.stack-content-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.stack-content-dialog::backdrop {
+  background: var(--color-bg-canvas);
+}
+
+.stack-content-dialog-bar {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem max(0.8rem, env(safe-area-inset-right)) 0.6rem max(0.8rem, env(safe-area-inset-left));
+  border-bottom: 1px solid var(--color-border-subtle);
+  background: var(--color-bg-surface);
+}
+
+.stack-content-dialog header {
+  padding-top: max(0.6rem, env(safe-area-inset-top));
+}
+
+.stack-content-dialog-bar strong {
+  margin-right: auto;
+  overflow-wrap: anywhere;
+}
+
+.stack-content-dialog-bar span {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+.stack-content-dialog .stack-content-dialog-textarea {
+  box-sizing: border-box;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-height: none;
+  padding: 0.8rem;
+  border: 0;
+  border-radius: 0;
+  background: var(--color-bg-canvas);
+  color: inherit;
+  font-family: var(--font-family-mono);
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  resize: none;
+  field-sizing: fixed;
+  overflow: auto;
+}
+
+.stack-content-dialog-footer {
+  border-top: 1px solid var(--color-border-subtle);
+  border-bottom: 0;
+  padding-bottom: max(0.6rem, env(safe-area-inset-bottom));
+}
+
+.stack-content-dialog-footer button {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  font-weight: var(--font-weight-semibold);
+}
+
+.stack-content-dialog-error {
+  flex: 0 1 100%;
+  min-width: 0;
+  max-height: 25dvh;
+  margin: 0;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  color: var(--color-danger);
+}
+
+.stack-content-dialog button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.stack-content-field textarea[readonly],
+.stack-content-dialog textarea[readonly] {
+  opacity: 1;
+  cursor: text;
+}

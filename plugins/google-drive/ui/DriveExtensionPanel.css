@@ -1,0 +1,127 @@
+.drive-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.drive-panel__intro,
+.drive-panel__muted {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.drive-panel__error {
+  margin: 0;
+  color: var(--color-danger, #c0392b);
+  font-size: var(--font-size-sm);
+}
+
+.drive-panel__banner {
+  margin: 0;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-sm);
+}
+
+.drive-panel__disconnected {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+}
+
+.drive-panel__account {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.7rem 0.8rem;
+  background: var(--color-bg-surface);
+}
+
+.drive-quota {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.drive-quota__headline {
+  font-size: 1rem;
+}
+
+.drive-quota__bar {
+  position: relative;
+  height: 0.5rem;
+  border-radius: 999px;
+  background: var(--color-bg-muted, rgba(127, 127, 127, 0.18));
+  overflow: hidden;
+}
+
+.drive-quota__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent, #3b82f6);
+}
+
+.drive-quota__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.9rem;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}
+
+.drive-panel__toggle {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 10px);
+  padding: 0.7rem 0.8rem;
+  background: var(--color-bg-surface);
+  font-size: var(--font-size-sm);
+}
+
+.drive-panel__toggle input {
+  margin-top: 0.15rem;
+}
+
+.drive-panel__largest h4 {
+  margin: 0 0 0.4rem;
+  font-size: 0.9rem;
+}
+
+.drive-panel__largest ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.drive-panel__largest li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  font-size: var(--font-size-sm);
+}
+
+.drive-panel__largest a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.drive-panel__size {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs, 0.75rem);
+}

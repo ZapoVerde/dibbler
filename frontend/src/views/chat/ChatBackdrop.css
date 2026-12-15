@@ -1,0 +1,60 @@
+@import '../../theme/backdrops.css';
+
+/* The chat stage. `isolation: isolate` keeps the -1 layer behind the conversation but above the
+   page background; the header and composer paint their own opaque surfaces over it, so the tint
+   shows in the conversation area and nowhere it would fight a control. */
+.chat-main {
+  position: relative;
+  isolation: isolate;
+}
+
+.chat-backdrop {
+  --bd-a: transparent;
+  --bd-b: transparent;
+  --bd-c: transparent;
+
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-color: var(--color-bg-canvas);
+}
+
+/* Three soft washes, at a low opacity so the palette reads as a tint rather than wallpaper. */
+.chat-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(70% 55% at 12% 6%, var(--bd-a), transparent 72%),
+    radial-gradient(60% 50% at 88% 10%, var(--bd-b), transparent 72%),
+    radial-gradient(95% 75% at 50% 108%, var(--bd-c), transparent 76%);
+  opacity: 0.85;
+}
+
+/* The scrim is the canvas token's own colour, so the same image is calmer in light and darker in
+   dark. It is what keeps muted, non-bubble text (pending lines, separators) above the AA floor
+   while the bubbles remain fully opaque. */
+.chat-backdrop::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-bg-canvas) 82%, transparent);
+}
+
+:root.dark .chat-backdrop::after {
+  background: color-mix(in srgb, var(--color-bg-canvas) 74%, transparent);
+}
+
+/* A living-theme image uses the same layer and scrim; it replaces the radial washes. The image is
+   already a full frame, so there is no catalog gradient underneath it. */
+.chat-backdrop--image {
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.chat-backdrop--image::before {
+  display: none;
+}

@@ -1,0 +1,138 @@
+/* The versions list. Rows are the unit; the only shape here is "one row, then its optional diff". */
+
+.version-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.version-list-summary {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.version-list-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.version-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.version-row {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+
+/* Current is marked on the border rather than with a fill: the list is scanned for "which one am I
+   cooking", and a filled row would compete with the diff tints inside it. */
+.version-row.is-current {
+  border-color: var(--color-accent);
+}
+
+/* The whole head is the disclosure target — 44px minimum, and the same element whether it opens a
+   diff or does nothing, so a version with no parent does not look like a different kind of row. */
+.version-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.2rem var(--space-2);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  border: none;
+  background: none;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+  cursor: pointer;
+}
+
+.version-row-head:disabled {
+  cursor: default;
+}
+
+.version-row-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.version-current-badge {
+  margin-left: var(--space-2);
+  padding: 0 0.35rem;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-xs);
+  color: var(--color-accent);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  vertical-align: middle;
+}
+
+.version-row-meta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: baseline;
+  gap: var(--space-2);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.version-row-disclosure {
+  color: var(--color-accent);
+}
+
+/* The note is why the version exists — the commit message. One line here; the full text is in the
+   opened body, because a row has to stay scannable. */
+.version-row-note {
+  flex: 1 1 100%;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.version-row-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 0 var(--space-3) var(--space-3);
+  border-top: 1px solid var(--color-border-subtle);
+  padding-top: var(--space-2);
+}
+
+.version-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+/* On a phone the actions own their row and split it, so "Make current" is a full thumb-wide target
+   rather than one of three small buttons on one line. */
+@media (max-width: 768px) {
+  .version-row-actions > button {
+    flex: 1 1 auto;
+  }
+}
+
+/* A row's note. Present on every row, because "no note yet" is information: it is the row most in
+   need of a reason, and hiding it made the empty ones look like a different kind of row. */
+.version-row-note.is-empty {
+  color: var(--color-text-faint);
+  font-style: italic;
+}

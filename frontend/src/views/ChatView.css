@@ -1,0 +1,1069 @@
+.chat-view {
+  display: flex;
+  height: 100%;
+}
+
+/* Mobile: chat-main and CanvasPanel are both flex: 1 (desktop's side-by-side split), which leaves
+   neither readable at phone width. Below the breakpoint only one shows at a time, switched via
+   the .chat-canvas-switch button in chat-header (ChatView.tsx's mobileShowCanvas state) — default
+   is chat, .mobile-canvas flips to Canvas. */
+@media (max-width: 768px) {
+  .chat-view.mobile-canvas .chat-main {
+    display: none;
+  }
+
+  .chat-view:not(.mobile-canvas) .canvas-panel {
+    display: none;
+  }
+
+  /* Match the shared second title bar's height exactly, so the rail drawers can start right below
+     the same line whichever kind of tab is active. */
+  .chat-header {
+    min-height: var(--topbar-height);
+    padding-top: 0.25rem;
+    padding-bottom: 0.25rem;
+  }
+}
+
+/* --- Main pane --- */
+
+/* The "a file from this turn is now on your device" line. Deliberately a quiet toast rather than
+   an error banner: nothing went wrong, and it disappears on its own with the next turn. */
+.chat-download-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0.75rem 0.5rem;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.chat-download-notice button {
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.chat-main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.chat-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 1rem;
+  background: var(--color-bg-surface);
+  border-bottom: 1px solid var(--color-border-subtle);
+}
+
+.chat-header .chat-title {
+  flex: 1;
+}
+
+.chat-canvas-switch {
+  font-size: var(--font-size-sm);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  flex-shrink: 0;
+}
+
+.chat-archive-button {
+  font-size: var(--font-size-sm);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  flex-shrink: 0;
+}
+
+.chat-archived-badge {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.chat-settings-summon {
+  padding: 0 0.4rem;
+  flex-shrink: 0;
+}
+
+.chat-title {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* --- Settings rail (right-hand side, collapsible like the left sidebar) --- */
+
+.chat-settings-rail {
+  width: 20rem;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg-surface);
+  border-left: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.chat-settings-rail.collapsed {
+  width: 2.6rem;
+}
+
+/* Mobile: same overlay-drawer treatment as the left Sidebar (Sidebar.css) — collapsed means gone
+   entirely (the gear icon in chat-header, .chat-settings-summon, is the summon control now), and
+   expanded floats above the conversation from the right instead of squeezing it. Starts below the
+   main tab strip and the shared second title bar. */
+@media (max-width: 768px) {
+  .chat-settings-rail {
+    position: fixed;
+    top: calc(var(--topbar-height) * 2);
+    right: 0;
+    bottom: 0;
+    width: 17rem;
+    max-width: 85vw;
+    z-index: var(--z-drawer);
+    box-shadow: var(--elevation-drawer);
+  }
+
+  .chat-settings-rail.collapsed {
+    width: 0;
+    box-shadow: none;
+  }
+
+  .chat-settings-rail.collapsed .chat-settings-rail-header {
+    display: none;
+  }
+}
+
+.chat-settings-rail-header {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0.6rem 0.7rem;
+  flex-shrink: 0;
+}
+
+.chat-settings-rail.collapsed .chat-settings-rail-header {
+  justify-content: center;
+}
+
+.chat-settings-toggle {
+  padding: 0 0.3rem;
+}
+
+.chat-settings-rail-content {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-settings {
+  padding: 0.8rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.preset-list {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.preset-list legend {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  padding: 0 0.3rem;
+}
+
+.preset-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.3rem 0.3rem;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  gap: 0.4rem;
+}
+
+.preset-row:hover {
+  background: var(--color-hover-surface);
+}
+
+.preset-row-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--font-size-sm);
+}
+
+.preset-row-delete {
+  background: none;
+  border: none;
+  color: var(--color-text-faint);
+  min-height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+  padding: 0;
+  visibility: hidden;
+}
+
+.preset-row:hover .preset-row-delete {
+  visibility: visible;
+}
+
+.preset-row-delete:hover {
+  color: var(--color-danger);
+}
+
+.save-preset-btn {
+  align-self: flex-start;
+  background: none;
+  border: none;
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  min-height: 0;
+  padding: var(--space-1);
+}
+
+.save-preset-btn:hover {
+  color: var(--color-text-primary);
+  background: none;
+  text-decoration: underline;
+}
+
+.model-connection-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.chat-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.chat-settings input,
+.chat-settings textarea,
+.chat-settings select {
+  padding: 0 var(--space-2);
+}
+
+.settings-row {
+  display: flex;
+  gap: 0.8rem;
+  flex-wrap: wrap;
+}
+
+.settings-row label {
+  flex: 1;
+  min-width: 7rem;
+}
+
+.tool-checklist {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 0.5rem 0.8rem;
+}
+
+.tool-checklist legend {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  padding: 0 0.3rem;
+}
+
+.tool-item {
+  flex-direction: row !important;
+  align-items: center;
+  gap: 0.4rem !important;
+  padding: 0.15rem 0;
+  font-size: var(--font-size-sm);
+}
+
+.tool-checklist-hint {
+  margin: 0.25rem 0 0.5rem;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.tool-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.tool-quick-actions button {
+  font-size: var(--font-size-xs);
+  padding: 0.2rem 0.55rem;
+}
+
+.tool-domain {
+  margin-top: 0.55rem;
+}
+
+.tool-domain-name {
+  margin-bottom: 0.15rem;
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.tool-default-badge {
+  margin-left: 0.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.65rem;
+  color: var(--color-text-muted);
+}
+
+.settings-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+/* --- Conversation --- */
+
+.chat-history {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chat-bubble {
+  max-width: 34rem;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  line-height: var(--leading-normal);
+}
+
+.chat-bubble.user {
+  align-self: flex-end;
+  background: var(--color-bubble-user-bg);
+  color: var(--color-bubble-user-text);
+}
+
+.chat-bubble.assistant {
+  align-self: flex-start;
+  background: var(--color-bubble-assistant-bg);
+  color: var(--color-bubble-assistant-text);
+  border: 1px solid var(--color-border-subtle);
+  box-shadow: var(--elevation-card);
+}
+
+.chat-bubble.pending {
+  color: var(--color-text-muted);
+}
+
+/* Persisted previews of attached images (db/migrations/0046) — a visual receipt above the
+   message text, sized so four fit on one row inside the bubble's 34rem cap. */
+.message-thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.5rem;
+}
+
+.message-thumbnail {
+  width: 7rem;
+  height: 7rem;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border-subtle);
+}
+
+.chat-empty-landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+/* react-markdown renders real block elements now (remark-breaks turns single newlines into <br>,
+   so pre-wrap on the bubble itself is no longer needed/wanted) — just trim the default browser
+   margins so paragraphs/lists don't add more vertical gap than a plain chat bubble should have. */
+.markdown-content > :first-child {
+  margin-top: 0;
+}
+
+.markdown-content > :last-child {
+  margin-bottom: 0;
+}
+
+.markdown-content pre {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.6rem;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+}
+
+.chat-bubble.user .markdown-content pre {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.markdown-content code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.markdown-content pre code {
+  background: none;
+  padding: 0;
+}
+
+.markdown-content :not(pre) > code {
+  background: rgba(0, 0, 0, 0.06);
+  padding: 0.1rem 0.3rem;
+  border-radius: var(--radius-sm);
+}
+
+.chat-bubble.user .markdown-content :not(pre) > code {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.markdown-content table {
+  border-collapse: collapse;
+}
+
+.markdown-content th,
+.markdown-content td {
+  border: 1px solid currentColor;
+  padding: 0.3rem 0.6rem;
+  opacity: 0.9;
+}
+
+/* --- Reasoning block (the model's thinking, above its answer) ---
+   A quiet native disclosure: muted summary, rotating arrow, small copy affordance. No accent
+   block or heavy border — the answer is the content, the thinking is context. The expanded body
+   reuses the markdown conventions at a slightly smaller, secondary size. */
+.reasoning-block {
+  margin: 0 0 0.6rem;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-panel);
+}
+
+.reasoning-summary {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+  user-select: none;
+  padding: 0.3rem 0.6rem;
+  font-size: var(--font-size-xs);
+  letter-spacing: var(--label-letter-spacing);
+  color: var(--color-text-muted);
+  list-style: none;
+}
+
+.reasoning-summary::-webkit-details-marker {
+  display: none;
+}
+
+.reasoning-title {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.reasoning-copy {
+  flex: 0 0 auto;
+  background: none;
+  border: none;
+  min-height: 0;
+  padding: 0;
+  font-size: var(--font-size-2xs);
+  color: var(--color-text-faint);
+  cursor: pointer;
+}
+
+.reasoning-copy:hover {
+  background: none;
+  color: var(--color-text-secondary);
+  text-decoration: underline;
+}
+
+.reasoning-arrow {
+  flex: 0 0 auto;
+  color: var(--color-text-faint);
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.reasoning-arrow::before {
+  content: '▸';
+}
+
+.reasoning-block[open] .reasoning-arrow {
+  transform: rotate(90deg);
+}
+
+/* pre-wrap lives on the leaf blocks, not the container: the markdown output puts source newlines
+   between block elements, and preserving those too would double-space every paragraph. */
+.reasoning-content {
+  padding: 0 0.6rem 0.55rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.reasoning-content p,
+.reasoning-content li {
+  white-space: pre-wrap;
+}
+
+/* Code blocks inside reasoning inherit the bubble's .markdown-content pre treatment. */
+
+/* --- Observed tool steps inside the reasoning disclosure ---
+   Ground truth, not the model's self-report, so they read as a quiet log: one line per call, a
+   status mark, and the duration only once the call finished. The running mark is the only motion;
+   everything else is deliberately static so a settled trace never draws the eye from the answer. */
+.reasoning-failure {
+  flex: 0 0 auto;
+  color: var(--color-danger);
+  font-size: var(--font-size-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.reasoning-steps {
+  list-style: none;
+  margin: 0.15rem 0 0.45rem;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+}
+
+.reasoning-step {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-secondary);
+  white-space: normal;
+}
+
+.reasoning-step-mark {
+  flex: 0 0 auto;
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background: var(--color-text-faint);
+  align-self: center;
+}
+
+.reasoning-step.is-ok .reasoning-step-mark {
+  background: var(--color-success);
+}
+
+.reasoning-step.is-error .reasoning-step-mark {
+  background: var(--color-danger);
+}
+
+.reasoning-step.is-error .reasoning-step-label {
+  color: var(--color-danger);
+}
+
+.reasoning-step.is-running .reasoning-step-mark {
+  background: var(--color-accent);
+  animation: reasoning-step-pulse 1.1s ease-in-out infinite;
+}
+
+.reasoning-step-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.reasoning-step-duration {
+  flex: 0 0 auto;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-2xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.reasoning-subhead {
+  margin: 0.4rem 0 0.15rem;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-2xs);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+}
+
+@keyframes reasoning-step-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reasoning-step.is-running .reasoning-step-mark {
+    animation: none;
+  }
+}
+
+/* --- Per-message actions (copy/edit/fork/delete/truncate) ---
+   Desktop reveals on hover or keyboard focus; touch has no hover, so ChatMessageRow's bubble tap
+   toggles .actions-visible instead (see the @media (hover: none) block at the end of this file). */
+
+.message-actions,
+.swipe-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.4rem;
+  /* opacity rather than visibility: a visibility:hidden row is also untabbable, which would make
+     the :focus-within reveal below impossible to reach from the keyboard. pointer-events keeps an
+     invisible row from swallowing clicks before it is revealed. */
+  opacity: 0;
+  pointer-events: none;
+}
+
+.chat-bubble:hover .message-actions,
+.chat-bubble:focus-within .message-actions,
+.chat-bubble.actions-visible .message-actions,
+.chat-bubble:hover .swipe-controls,
+.chat-bubble:focus-within .swipe-controls,
+.chat-bubble.actions-visible .swipe-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* The tail reply's swipe/regenerate controls are a persistent affordance on desktop, unlike the
+   per-message action row above them: changing variant is the main thing a reader does to the
+   newest answer, and hiding it behind hover made the [n/N] state undiscoverable. Touch keeps the
+   tap-to-reveal rule below so the compact phone layout does not grow a permanent extra row. */
+.chat-bubble.tail .swipe-controls {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.message-actions button,
+.swipe-controls button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: none;
+  border: none;
+  min-height: 0;
+  padding: 0.1rem 0.25rem;
+  font-size: var(--font-size-xs);
+  color: inherit;
+  border-radius: var(--radius-xs);
+  opacity: 0.65;
+}
+
+.message-actions button:hover:not(:disabled),
+.swipe-controls button:hover:not(:disabled) {
+  background: var(--color-hover-surface);
+  opacity: 1;
+}
+
+/* The bubble is the surface behind the row, so the hover fill has to be legible on a user bubble
+   (dark) as well as an assistant one. currentColor at low alpha works on both. */
+.chat-bubble.user .message-actions button:hover:not(:disabled),
+.chat-bubble.user .swipe-controls button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.message-actions button:disabled,
+.swipe-controls button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* Destructive actions sit apart from the reversible ones, and only colour on hover — a resting red
+   row would make every message look like an error. */
+.message-actions-sep {
+  width: 1px;
+  align-self: stretch;
+  margin: 0 0.25rem;
+  background: currentColor;
+  opacity: 0.18;
+}
+
+.message-actions button.is-danger:hover:not(:disabled) {
+  color: var(--color-danger);
+}
+
+.chat-bubble.user .message-actions button.is-danger:hover:not(:disabled) {
+  color: var(--color-danger-on-dark);
+}
+
+/* Swipe controls are a compact sibling of the action row: slightly larger arrow glyphs and a
+   tabular counter so [2/5] does not reflow as it changes. */
+.swipe-controls {
+  gap: 0.35rem;
+}
+
+.swipe-controls .swipe-arrow {
+  padding: 0.05rem;
+  opacity: 0.75;
+}
+
+.swipe-counter {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+  white-space: nowrap;
+}
+
+/* The "no token yet" status shown inside a live row — quieter than assistant text so it reads as
+   a placeholder rather than an answer. */
+.message-live-status {
+  color: var(--color-text-muted);
+}
+
+/* The in-place editor. `width: 100%`/`min-width: 0` rather than a 16rem floor: the floor was what
+   made the box narrow on a phone, where the bubble is narrower than the form the floor assumed. The
+   editor now takes whatever width its bubble has, and the bubble is what stretches (see the mobile
+   block at the end of this file). */
+.message-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  width: 100%;
+  min-width: 0;
+}
+
+/* The field grows with the draft (hooks/useAutoGrowTextarea.ts owns the ceiling: 55% of the visible
+   height on a phone, half the viewport capped at 320px on desktop), so the text being rewritten is
+   visible rather than hidden behind an inner scrollbar. It is not also a draggable box: the hook
+   owns the height, and the corner expander opens the full-screen sheet for anything longer. */
+.message-edit textarea {
+  width: 100%;
+  font: inherit;
+  font-size: var(--font-size-base);
+  line-height: var(--leading-normal);
+  padding: 0.5rem;
+  box-sizing: border-box;
+  resize: none;
+  overflow-y: hidden;
+}
+
+/* Editing a message should feel like the message became editable, not like a smaller form control
+   replaced it: the bubble keeps its own width on desktop and, on a phone, takes the full history
+   width instead of shrink-wrapping to its content. */
+.chat-bubble.editing {
+  width: 100%;
+  max-width: min(34rem, 100%);
+}
+
+.message-edit-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.message-edit-actions button {
+  padding: 0.3rem 0.7rem;
+}
+
+.chat-input {
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bg-surface);
+  border-top: 1px solid var(--color-border);
+}
+
+.chat-input textarea {
+  flex: 1;
+  font: inherit;
+  font-size: var(--font-size-base);
+  padding: 0.5rem;
+  resize: none;
+}
+
+/* ChatComposer measures its own scrollHeight and writes an inline height; this is the ceiling it
+   reads from computed style (180px = 11.25rem), so the design system keeps owning the number.
+   overflow-y is switched to auto by the component only once the content actually exceeds it. */
+.chat-input textarea.chat-composer {
+  min-height: 2.5rem;
+  max-height: 11.25rem;
+  box-sizing: border-box;
+  overflow-y: hidden;
+}
+
+/* Drag affordance only: the drop itself is handled in ChatComposer and handed to ChatView's
+   existing attach path. A visible outline is what tells the user the drop will land here rather
+   than the browser navigating to the file. */
+.chat-input textarea.chat-composer-dragging {
+  outline: 2px dashed var(--color-accent);
+  outline-offset: -2px;
+}
+
+.chat-input button {
+  background: var(--color-accent);
+  color: var(--color-accent-contrast);
+  border-color: var(--color-accent);
+}
+
+.chat-input button:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+.chat-input button.chat-attach-button {
+  flex: 0 0 auto;
+  background: var(--color-bg-panel);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.chat-input button.chat-attach-button:hover {
+  background: var(--color-hover-surface);
+  border-color: var(--color-border);
+}
+
+.chat-send-icon {
+  display: none;
+}
+
+/* Stop is a destructive action, not the ordinary Send: same button slot, danger colour, and the
+   ■ glyph on mobile where there is no label. Scoped after .chat-input button so it wins. */
+.chat-input button.chat-stop-button,
+.chat-input button.chat-stop-button:hover {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-accent-contrast);
+}
+
+.chat-input button.chat-stop-button:disabled {
+  opacity: 0.6;
+}
+
+/* The live assistant bubble's caret — a block cursor after the last streamed character, so a
+   paused provider is visibly different from a finished reply. */
+.chat-streaming-cursor {
+  display: inline-block;
+  width: 0.5em;
+  height: 1em;
+  margin-left: 0.1em;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: chat-streaming-blink 1s steps(2, start) infinite;
+}
+
+@keyframes chat-streaming-blink {
+  to {
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-streaming-cursor {
+    animation: none;
+  }
+}
+
+/* Touch has no hover, so a message's action rows are revealed by tapping the bubble instead.
+   ChatMessageRow owns the single revealed id; a button inside either row stops propagation, so
+   using an action does not immediately hide it again. Restating the hover/focus rules here keeps
+   a sticky :hover (which some touch browsers synthesize) from defeating the tap-only reveal. */
+@media (hover: none) {
+  .chat-bubble {
+    cursor: pointer;
+  }
+
+  .chat-bubble:hover .message-actions,
+  .chat-bubble:focus-within .message-actions,
+  .chat-bubble .message-actions,
+  .chat-bubble:hover .swipe-controls,
+  .chat-bubble:focus-within .swipe-controls,
+  .chat-bubble .swipe-controls,
+  .chat-bubble.tail .swipe-controls {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .chat-bubble.actions-visible .message-actions,
+  .chat-bubble.actions-visible .swipe-controls {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* Mobile: the clip + textarea + Send row (desktop's single line) leaves too little width for the
+   textarea to be usable. Wrapping puts the textarea alone on its own full-width line (flex-basis
+   100%) and drops attach/send to a second, compact row below it as small round icon buttons —
+   same shape as Open WebUI's own bottom action row. */
+@media (max-width: 768px) {
+  /* Editing a message takes the whole history width. The bubble is both row and surface here (there
+     is no separate .chat-message wrapper), so it has to stretch itself: `.user` defaults to
+     align-self: flex-end and `.assistant` to flex-start, either of which shrink-wraps it to the
+     editor's intrinsic width — narrower than the message it replaced. */
+  .chat-bubble.editing {
+    align-self: stretch;
+    width: 100%;
+    max-width: none;
+  }
+
+  /* Same padding as the read view, so the text does not shift sideways when editing starts. */
+  .chat-bubble.editing .message-edit {
+    width: 100%;
+  }
+
+  .chat-bubble.editing .message-edit textarea {
+    width: 100%;
+    min-height: 6rem;
+  }
+
+  /* The native resize grip is a ~15px target no thumb can hit; ui/controls.css removes it on a
+     coarse pointer and the sheet's expander takes its place. */
+
+  .chat-input {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+  }
+
+  .chat-input textarea {
+    order: 1;
+    flex: 1 1 100%;
+  }
+
+  .chat-input button.chat-attach-button {
+    order: 2;
+  }
+
+  .chat-input button.chat-send-button {
+    order: 3;
+    margin-left: auto;
+  }
+
+  .chat-input button.chat-attach-button,
+  .chat-input button.chat-send-button {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex: 0 0 auto;
+    padding: 0;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--font-size-lg);
+  }
+
+  .chat-send-label {
+    display: none;
+  }
+
+  .chat-send-icon {
+    display: inline;
+  }
+}
+
+/* Prompt-stack live preview (ChatSettings). The modal itself is the shared ui modal; this is only
+   the stack-specific content layout. */
+.prompt-preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.prompt-preview-error {
+  color: var(--color-danger);
+  font-size: 0.8rem;
+}
+
+.prompt-preview-modal {
+  width: min(56rem, 94vw);
+  max-height: 86vh;
+  overflow-y: auto;
+}
+
+.prompt-preview-meta {
+  margin: 0.25rem 0 0.75rem;
+  color: var(--color-text-muted);
+  font-size: 0.82rem;
+}
+
+.prompt-preview-items {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.prompt-preview-items details {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+}
+
+.prompt-preview-items summary {
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.prompt-preview-items pre {
+  margin: 0;
+  padding: 0.65rem;
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 0.78rem;
+}
+
+.prompt-preview-close {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 0.75rem;
+}
+
+.prompt-preview-tokens {
+  float: right;
+  color: var(--color-text-muted);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.prompt-preview-messages {
+  margin-top: 0.6rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg-raised);
+}
+
+.prompt-preview-messages summary {
+  padding: 0.5rem 0.65rem;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.prompt-preview-messages pre {
+  margin: 0;
+  padding: 0.65rem;
+  border-top: 1px solid var(--color-border);
+  overflow-x: auto;
+  white-space: pre-wrap;
+  font-size: 0.78rem;
+}

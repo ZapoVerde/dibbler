@@ -1,0 +1,72 @@
+/* Chart display — layout only. Colour lives in theme/tokens.css's --chart-N ramp, and vega's
+   own config (ChartBlock.tsx) reads the app tokens at embed time, so a chart follows light/dark
+   without a second palette. */
+
+.chart-block {
+  margin: 0.75rem 0;
+  padding: 0.75rem 0.75rem 0.5rem;
+  background: var(--color-bg-raised);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  box-shadow: var(--elevation-card);
+  overflow: hidden;
+}
+
+.chart-block-canvas {
+  width: 100%;
+  min-height: 8rem;
+  overflow-x: auto;
+}
+
+/* vega-embed emits an SVG with its own width; let it scale down on narrow bubbles rather than
+   forcing the chat column to scroll horizontally. */
+.chart-block-canvas svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.chart-block-error {
+  margin: 0.5rem 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-danger);
+}
+
+/* A user bubble is dark by default; charts are surfaces, so they stay on the raised token rather
+   than inheriting the bubble's text colour. */
+.chat-bubble.user .chart-block {
+  color: var(--color-text-primary);
+}
+
+/* --- Artifact links and images (Python sandbox output) ---------------------------------- */
+.artifact-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.artifact-link-button:hover {
+  color: var(--color-accent-hover);
+}
+
+.artifact-link-button:disabled {
+  cursor: default;
+  color: var(--color-text-muted);
+}
+
+.artifact-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0.5rem 0;
+  border-radius: var(--radius-sm);
+}
+
+.chart-block-loading {
+  margin: 0.5rem 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}

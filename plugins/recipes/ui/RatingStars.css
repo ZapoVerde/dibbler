@@ -1,0 +1,60 @@
+/* Five stars, as a display or a control. Colour and shape only — the rows that place these own the
+   spacing. */
+
+.rating-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.05rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rating-star {
+  color: var(--color-text-faint);
+}
+
+.rating-star.is-on {
+  color: var(--color-secondary);
+}
+
+/* Read-only stars are text: no pointer, no hover, no target to miss on a phone. */
+span.rating-star {
+  cursor: default;
+}
+
+/* A star a person can press is a target first. The glyph stays the size it is on a card; the hit area
+   grows to the `sm` rung so it can be tapped without aiming. */
+button.rating-star {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--control-height-sm);
+  min-height: var(--control-height-sm);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+button.rating-star:hover {
+  color: var(--color-secondary);
+}
+
+button.rating-star:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 1px;
+  border-radius: var(--radius-xs);
+}
+
+/* A phone has no hover to preview the tap, so the pressed stars are the only feedback — which they
+   already are. Keep the target floor the same as `sm` at every width; the media query exists only to
+   stop the row shrinking below a thumb on a narrow card. */
+@media (hover: none) {
+  button.rating-star {
+    min-width: var(--control-height-md);
+    min-height: var(--control-height-md);
+  }
+}

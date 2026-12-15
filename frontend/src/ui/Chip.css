@@ -1,0 +1,84 @@
+/* The chip primitive. A tag/filter toggle — shorter and squarer than a control, so a row of them
+   reads as a row of labels rather than a row of buttons.
+
+   Before this: `.pill` (Recipes), `.tag-chip` (Documents), `.email-chip`, `.vision-chip` and
+   `Button variant="chip"` each defined their own height, padding and radius; four of five used
+   --radius-pill, which on a 1.75rem-tall control produced an oversized capsule. */
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: var(--chip-height);
+  min-height: var(--chip-height);
+  padding: 0 var(--chip-pad-x);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-xs);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+/* A static tag is not a control: no pointer, no hover fill, a quieter surface. */
+span.chip {
+  cursor: default;
+  background: var(--color-bg-panel);
+  border-color: var(--color-border-subtle);
+}
+
+button.chip:hover {
+  background: var(--color-hover-surface);
+  color: var(--color-text-primary);
+}
+
+/* Selected out-specifies both the base and the hover. `button.chip` (0,1,1) beats `.chip` (0,1,0),
+   and this is `.chip.is-selected` (0,2,0) — declared last so it also wins the tie against hover. */
+.chip.is-selected,
+button.chip.is-selected:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+/* Ruled out. Deliberately not the accent fill: "included" is the loudest state because it is the one
+   a person sets most, and an exclusion should read as a mark against a chip, not as a selection.
+   Warning amber is the app's existing "pay attention to this" hue, so it needs no new token. */
+.chip.is-excluded,
+button.chip.is-excluded:hover {
+  background: var(--color-bg-panel);
+  border-color: var(--color-warning);
+  color: var(--color-warning);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+button.chip:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+button.chip:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 2px;
+}
+
+/* A touch screen has no pointer, so a chip is a target rather than a label: give it back the `sm`
+   rung's height while keeping the squarer corner. */
+@media (hover: none) {
+  .chip {
+    height: var(--control-height-sm);
+    min-height: var(--control-height-sm);
+    padding: 0 var(--space-3);
+  }
+}
+
+/* A count/badge riding inside a chip (the "3" on an email category filter). */
+.chip .chip-count {
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}

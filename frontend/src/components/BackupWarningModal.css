@@ -1,0 +1,29 @@
+/* Modal-specific content styling. The overlay + panel chrome now come from ui/Modal; the action
+   button's colour comes from Button's `primary` variant — only its size stays here. */
+
+.backup-warning-modal h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-secondary);
+}
+
+.backup-warning-modal p {
+  margin: 0 0 1.25rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  line-height: 1.5;
+}
+
+.backup-warning-modal code {
+  background: var(--color-bg-panel);
+  border-radius: var(--radius-sm);
+  padding: 0.1rem 0.35rem;
+  font-size: var(--font-size-sm);
+}
+
+.backup-warning-modal button {
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-medium);
+}

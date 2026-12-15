@@ -1,0 +1,30 @@
+{
+  "name": "@dibbler/frontend",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "check": "tsc --noEmit",
+    "verify": "npm run build && node scripts/verify-view-registry.mjs && node scripts/verify-tab-identity.mjs && node scripts/verify-plugin-ui.mjs && node scripts/verify-field-text-size.mjs && node scripts/verify-textarea-sheet.mjs && node scripts/verify-theme.mjs && node scripts/verify-chat-backdrop.mjs && node scripts/verify-chat-theme.mjs && node scripts/verify-tab-work.mjs && node scripts/verify-toast.mjs && node scripts/verify-private-lock.mjs && node scripts/verify-shopping-provenance.mjs && node scripts/verify-calendar-format.mjs && node scripts/verify-vision-thumbnails.mjs && node scripts/verify-limits-format.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-markdown": "^10.1.0",
+    "remark-breaks": "^4.0.0",
+    "remark-gfm": "^4.0.1",
+    "vega": "^6.4.0",
+    "vega-embed": "^7.3.0",
+    "vega-lite": "^6.5.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "@vitejs/plugin-react": "^5.0.4",
+    "typescript": "~6.0.2",
+    "vite": "^7.1.12"
+  }
+}

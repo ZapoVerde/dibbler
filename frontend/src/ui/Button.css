@@ -1,0 +1,192 @@
+/* The button primitive. Base shape + the size ladder, then one block per variant.
+
+   Sizing is driven by two custom properties so a variant never has to restate a height:
+     --btn-height  the control height (and, for an icon button, its width)
+     --btn-pad-x   horizontal padding
+   `sm`/`lg` re-point those; `md` is the base. An icon button pairs padding:0 with min-width so it
+   comes out square at whatever rung it was given.
+
+   Specificity note for future edits: `.btn--x` is (0,2,0) and beats App.css's `button:hover`
+   (0,1,1), which is why every variant that sets a background must also define its own :hover —
+   otherwise the base hover fill would stop applying. Toggle states (`.is-active`) are declared
+   last and out-specify both. */
+
+.btn {
+  --btn-height: var(--control-height-md);
+  --btn-pad-x: var(--control-pad-x-md);
+  font-family: inherit;
+  font-size: var(--font-size-md);
+  line-height: var(--leading-snug);
+  min-height: var(--btn-height);
+  padding: 0 var(--btn-pad-x);
+  cursor: pointer;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-primary);
+  transition: var(--transition-control);
+}
+
+.btn:hover {
+  background: var(--color-hover-surface);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 2px;
+}
+
+/* --- Sizes --- */
+
+.btn--sm {
+  --btn-height: var(--control-height-sm);
+  --btn-pad-x: var(--control-pad-x-sm);
+  font-size: var(--font-size-xs);
+  border-radius: var(--radius-sm);
+}
+
+.btn--lg {
+  --btn-height: var(--control-height-lg);
+  --btn-pad-x: var(--control-pad-x-lg);
+  font-size: var(--font-size-base);
+}
+
+/* --- Variants --- */
+
+/* primary — indigo: confirm/submit (send, unlock, modal acknowledge) */
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.btn--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+
+/* create — amber: "make something new" (Add, Import, +Event) */
+.btn--create {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-contrast);
+}
+
+.btn--create:hover {
+  background: var(--color-secondary-hover);
+  border-color: var(--color-secondary-hover);
+}
+
+/* danger — the confirming action of a destructive dialog. Filled, so it reads as the primary and
+   the thing it does at the same time; never used for a resting row action (that is icon-danger). */
+.btn--danger {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-danger-contrast);
+}
+
+.btn--danger:hover {
+  background: color-mix(in srgb, var(--color-danger) 85%, #000);
+  border-color: color-mix(in srgb, var(--color-danger) 85%, #000);
+}
+
+/* outline-create — amber outline that fills on hover (sidebar's + New) */
+.btn--outline-create {
+  background: var(--color-bg-canvas);
+  border: 1px solid var(--color-secondary);
+  color: var(--color-secondary);
+}
+
+.btn--outline-create:hover {
+  background: var(--color-secondary);
+  color: var(--color-secondary-contrast);
+}
+
+/* icon / icon-danger — borderless square glyph, muted until hovered */
+.btn--icon,
+.btn--icon-danger {
+  padding: 0;
+  min-width: var(--btn-height);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+}
+
+.btn--icon:hover {
+  color: var(--color-text-primary);
+  background: var(--color-hover-surface);
+}
+
+.btn--icon-danger {
+  color: var(--color-text-muted);
+}
+
+.btn--icon-danger:hover {
+  color: var(--color-danger);
+  background: var(--color-hover-surface);
+}
+
+/* quiet — small outlined secondary action (staged-attachment actions) */
+.btn--quiet {
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-secondary);
+}
+
+.btn--quiet:hover:not(:disabled) {
+  background: var(--color-hover-surface);
+  color: var(--color-text-primary);
+}
+
+.btn--quiet:disabled {
+  opacity: 0.6;
+}
+
+/* chip — the older toggle shape. Superseded by the Chip primitive (ui/Chip.tsx); kept for any
+   caller still passing `variant="chip"`, but it now matches Chip's ladder instead of the old
+   full-pill control so the two cannot look like different components. */
+.btn--chip {
+  --btn-height: var(--chip-height);
+  --btn-pad-x: var(--chip-pad-x);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xs);
+  background: var(--color-bg-canvas);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-2xs);
+}
+
+.btn--chip:hover {
+  background: var(--color-hover-surface);
+}
+
+/* --- On-states ---
+   Declared last so they out-specify both the variant and its :hover. */
+
+.btn.is-active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-contrast);
+}
+
+.btn.is-active:hover {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-contrast);
+}
+
+.btn--chip.is-active {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.btn--chip.is-active:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}

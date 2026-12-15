@@ -1,0 +1,146 @@
+/**
+ * @stamp 2026-11-13
+ * @file frontend/src/views/ExtensionsView.css
+ * @architectural-role Pure Presentation — the Extensions tab's list and field rows
+ * @description
+ * Deliberately plain: a list of disclosures, a badge per row, and a two-column field. The entry is
+ * the unit of attention, so the status badge sits in the collapsed summary and the body only appears
+ * on demand. Nothing here is shared with Settings; the two surfaces are meant to feel different —
+ * Settings is a form, this is an inventory.
+ *
+ * @contract
+ *   assertions:
+ *     purity:          pure (CSS)
+ *     state_ownership: []
+ *     external_io:     []
+ */
+
+.extensions-view {
+  padding-top: var(--space-6);
+}
+
+.extensions-intro {
+  color: var(--color-text-muted);
+  max-width: 46rem;
+  margin-bottom: var(--space-5);
+}
+
+.extensions-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.extensions-entry {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  overflow: hidden;
+}
+
+/* A failed package keeps a visible edge even when collapsed: it is the one state somebody has to
+   act on, and a badge alone reads as decoration in a list of ten rows. */
+.extensions-failed {
+  border-color: var(--color-danger);
+}
+
+.extensions-off {
+  opacity: 0.65;
+}
+
+.extensions-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+
+.extensions-summary:hover {
+  background: var(--color-hover-surface);
+}
+
+.extensions-name {
+  font-weight: 600;
+  flex: 0 0 auto;
+}
+
+.extensions-off-note {
+  margin-left: auto;
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
+
+.extensions-summary .badge {
+  margin-left: auto;
+}
+
+/* When an off-note follows the badge, the badge should not also claim the free space. */
+.extensions-summary .extensions-off-note + .badge,
+.extensions-summary .badge + .extensions-off-note {
+  margin-left: 0;
+}
+
+.extensions-body {
+  padding: 0 var(--space-4) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-3);
+}
+
+.extensions-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.extensions-field-label {
+  font-weight: 500;
+}
+
+.extensions-required {
+  color: var(--color-text-faint);
+  font-weight: 400;
+  font-size: var(--font-size-sm);
+}
+
+.extensions-field-value {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+}
+
+.extensions-field-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.extensions-field-row .field {
+  flex: 1 1 auto;
+}
+
+.extensions-hint {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-sm);
+}
+
+/* The bespoke part of an entry, below the declared fields. A top border because it is a different
+   kind of thing: the fields above are core-rendered from the declaration, this is the package's own
+   component. */
+.extensions-panel {
+  border-top: 1px dashed var(--color-border);
+  padding-top: var(--space-3);
+}

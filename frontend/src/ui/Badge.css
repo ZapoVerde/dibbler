@@ -1,0 +1,36 @@
+/* Badge tones. Declarations moved verbatim from .priority-badge(-.p1) / .due-badge(--.overdue) /
+   .private-badge / .read-only-badge / .meal-label / .recipe-meta. */
+
+.badge {
+  font-size: var(--font-size-xs);
+}
+
+.badge--muted {
+  color: var(--color-text-muted);
+}
+
+.badge--secondary {
+  color: var(--color-text-secondary);
+}
+
+.badge--danger {
+  color: var(--color-danger);
+}
+
+.badge--success {
+  color: var(--color-success);
+}
+
+.badge--strong {
+  font-weight: var(--font-weight-semibold);
+}
+
+.badge--pill {
+  padding: 0.05rem 0.35rem;
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--color-border);
+}
+
+.badge--pill.badge--danger {
+  border-color: var(--color-danger);
+}

@@ -1,0 +1,371 @@
+# Dibbler stack — Dockge-managed, alongside the other stacks under a deploy root (see docs/install.md).
+# Services land in build order:
+#   Phase 1 — postgres
+#   Phase 4 — orchestrator, doc-sandbox (this file)
+#   Phase 4 (external) — open-webui reaches orchestrator over traefik-net by container name;
+#     see stacks/open-webui for that stack's own compose file
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: dibbler-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DIBBLER_PG_SUPERUSER:-dibbler_admin}
+      POSTGRES_PASSWORD: ${DIBBLER_PG_SUPERUSER_PASSWORD:?set in .env}
+      POSTGRES_DB: dibbler
+      DIBBLER_APP_PASSWORD: ${DIBBLER_APP_PASSWORD:?set in .env}
+      # Read by db/initdb/0042_agent_role.sh at initdb time (and by a manual `docker exec`
+      # re-run). Optional: unset skips agent-role creation, and agent SQL stays off (docs/agent-sql.md).
+      DIBBLER_AGENT_APP_PASSWORD: ${DIBBLER_AGENT_APP_PASSWORD:-}
+      # Read by db/initdb/0126_member_role_separation.sh at initdb time (and by a manual
+      # `docker exec` re-run). Optional: unset leaves the role without a usable password, and the
+      # Users panel says it cannot grant admin (docs/modularity.md §12).
+      DIBBLER_MEMBER_OPS_PASSWORD: ${DIBBLER_MEMBER_OPS_PASSWORD:-}
+      # Read by db/initdb/0098_seed_first_admin.sh, once, on a brand-new volume. Without a
+      # first member a fresh install boots into a state nobody can log in to — every other seed is
+      # a non-human row. The defaults mean "no email" (bearer key only) and a fixed id, so an
+      # operator can write DIBBLER_API_KEYS before the first boot and have it work immediately
+      # (docs/install.md). See that script's own header for why the email is optional and why no
+      # key is generated here.
+      DIBBLER_FIRST_ADMIN_NAME: ${DIBBLER_FIRST_ADMIN_NAME:-Admin}
+      DIBBLER_FIRST_ADMIN_EMAIL: ${DIBBLER_FIRST_ADMIN_EMAIL:-}
+      DIBBLER_FIRST_ADMIN_USER_ID: ${DIBBLER_FIRST_ADMIN_USER_ID:-00000000-0000-0000-0000-000000000001}
+    volumes:
+      - dibbler-pgdata:/var/lib/postgresql/data
+      # Fresh installs run db/initdb/ — five env-dependent shell steps plus the GENERATED
+      # 0003_install.sql, which consolidates every .sql migration into one file and records
+      # the ledger. Regenerate with scripts/release/build-baseline.sh (its --check is a
+      # deploy preflight). Existing volumes never see this mount; upgrades go through
+      # db/migrate.sh apply, which reads db/migrations directly.
+      - ./db/initdb:/docker-entrypoint-initdb.d:ro
+      - ./db/checks:/checks:ro
+    # No published port: only reachable from other Dibbler containers on the compose-local
+    # network. Nothing outside this stack needs direct DB access (principle #7 — clients talk
+    # to the orchestrator's API, never the database), and Phase 5 keeps inbound closed anyway.
+
+  # Isolated, internal-only conversion service for untrusted file uploads: docx/odt/rtf/doc via
+  # headless LibreOffice, scanned-PDF OCR via poppler + Tesseract (doc-sandbox/). Kept as a
+  # separate container rather than added to the orchestrator image because it parses
+  # attacker-shaped binary formats with a heavyweight, historically CVE-prone toolchain
+  # (LibreOffice especially) — a crafted upload crashing or resource-exhausting this container
+  # only breaks file uploads, not the same process holding the Postgres pool, the field-encryption
+  # key, every provider credential, and every household member's live session. LibreOffice and
+  # Alpine (the orchestrator image's base) are also a poor pairing (musl-libc issues), so this runs
+  # on Debian slim instead rather than forcing that tradeoff onto the main image.
+  #
+  # `default` network only — no `traefik-net`, no published port, reachable only by container name
+  # from `orchestrator`, the same internal-only shape as `postgres`. mem_limit/pids_limit bound
+  # what a single malicious conversion can do to the host regardless of any one binary's own
+  # timeout (doc-sandbox/src/convertOffice.ts and ocrPdf.ts already bound wall-clock time per call).
+  doc-sandbox:
+    build:
+      context: ./doc-sandbox
+    container_name: dibbler-doc-sandbox
+    restart: unless-stopped
+    mem_limit: 1g
+    pids_limit: 256
+    networks:
+      - default
+
+  # Isolated execution for model-authored analysis code (analyze_data). Same shape as doc-sandbox,
+  # with a stricter boundary: no database client, no secrets, no provider key, no access to the
+  # documents volume, and no outbound route at all. The orchestrator hands it bounded CSV text and
+  # gets stdout/stderr + a handful of output files back; the code is what run_sql and the chat model
+  # already produce, so the threat is prompt-injection-driven code, not a trusted program.
+  #
+  # `sandbox-net` is `internal: true`, which is the difference from doc-sandbox: Docker gives an
+  # internal network no default gateway and no NAT, so the container cannot reach the internet,
+  # Postgres, or any other compose service — only the orchestrator, which is also attached. That is
+  # what makes "no network" a property of the deployment rather than only a claim about Python.
+  # No traefik-net, no published port.
+  #
+  # mem_limit is deliberately larger than doc-sandbox's because pandas/numpy/scipy import is itself
+  # hundreds of MB; pids_limit still bounds a fork bomb. The image is pinned at build time and there
+  # is no egress at runtime, so no `pip install` path exists. See python-sandbox/Dockerfile and
+  # runner.py's audit hook, which rejects sockets in-process as a second layer.
+  python-sandbox:
+    build:
+      context: ./python-sandbox
+    container_name: dibbler-python-sandbox
+    restart: unless-stopped
+    mem_limit: 2g
+    pids_limit: 256
+    # A read-only root makes the temp workspace the only writable place in the container. The
+    # per-run directory lives on a small tmpfs so a runaway program cannot fill the host disk.
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8789/healthz', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+      start_period: 10s
+    networks:
+      - sandbox-net
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dibbler-orchestrator
+    restart: unless-stopped
+    # Pin external DNS to public resolvers, bypassing the host's own resolver chain (Docker's
+    # embedded 127.0.0.11 forwarding to the host's systemd-resolved 127.0.0.53). That two-hop
+    # local path was where the intermittent `getaddrinfo EAI_AGAIN` on outbound calls came from;
+    # this goes straight to Cloudflare/Google instead. Compose service names (postgres,
+    # doc-sandbox) are unaffected — Docker resolves those through its own embedded resolver on the
+    # container network, regardless of the upstream servers named here. Overridable per deploy.
+    dns:
+      - ${DIBBLER_DNS_PRIMARY:-1.1.1.1}
+      - ${DIBBLER_DNS_SECONDARY:-8.8.8.8}
+    depends_on:
+      postgres:
+        condition: service_started
+      doc-sandbox:
+        condition: service_started
+      python-sandbox:
+        condition: service_healthy
+    environment:
+      DIBBLER_PG_HOST: postgres
+      DIBBLER_PG_PORT: ${DIBBLER_PG_PORT:-5432}
+      DIBBLER_PG_DATABASE: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_PG_APP_USER: dibbler_app
+      DIBBLER_APP_PASSWORD: ${DIBBLER_APP_PASSWORD:?set in .env}
+      # Optional agent SQL identity (docs/agent-sql.md, Block A). The role name is not a secret, so
+      # it is hardcoded like DIBBLER_PG_APP_USER above; only the password gates the feature —
+      # unset it and agent SQL is disabled and the app boots unchanged.
+      DIBBLER_PG_AGENT_USER: dibbler_agent
+      DIBBLER_AGENT_APP_PASSWORD: ${DIBBLER_AGENT_APP_PASSWORD:-}
+      # The member-role identity (db/migrations/0126): the only connection that may write
+      # users.is_admin. Optional — unset means the Users panel cannot grant admin and says so.
+      DIBBLER_MEMBER_OPS_PASSWORD: ${DIBBLER_MEMBER_OPS_PASSWORD:-}
+      # Block D recovery gate (docs/agent-sql.md D.5): run_sql refuses mutations outside these
+      # budgets; reads are unaffected. Defaults match the design's initial values.
+      DIBBLER_RECOVERY_MAX_DB_BYTES: ${DIBBLER_RECOVERY_MAX_DB_BYTES:-268435456}
+      DIBBLER_RECOVERY_BUDGET_BYTES: ${DIBBLER_RECOVERY_BUDGET_BYTES:-2147483648}
+      DIBBLER_RECOVERY_POLL_TIMEOUT_MS: ${DIBBLER_RECOVERY_POLL_TIMEOUT_MS:-30000}
+      DIBBLER_RECOVERY_POLL_INTERVAL_MS: ${DIBBLER_RECOVERY_POLL_INTERVAL_MS:-500}
+      DIBBLER_RECOVERY_WORKER_MAX_MS: ${DIBBLER_RECOVERY_WORKER_MAX_MS:-15000}
+      DIBBLER_LLM_PROFILES: ${DIBBLER_LLM_PROFILES:-}
+      DIBBLER_LLM_ACTIVE_PROFILE: ${DIBBLER_LLM_ACTIVE_PROFILE:-}
+      # Embeddings are an optional acceleration (semantic document search and chat recall), so the
+      # three shape values default to what the shipped schema was built for. Only the API key has
+      # to be supplied to turn them on; without it the app boots and everything lexical still works.
+      DIBBLER_EMBEDDINGS_PROVIDER: ${DIBBLER_EMBEDDINGS_PROVIDER:-voyage}
+      DIBBLER_EMBEDDINGS_MODEL: ${DIBBLER_EMBEDDINGS_MODEL:-voyage-4}
+      DIBBLER_EMBEDDINGS_API_KEY: ${DIBBLER_EMBEDDINGS_API_KEY:-}
+      DIBBLER_EMBEDDINGS_OUTPUT_DIMENSION: ${DIBBLER_EMBEDDINGS_OUTPUT_DIMENSION:-2048}
+      DIBBLER_API_KEYS: ${DIBBLER_API_KEYS:?set in .env}
+      DIBBLER_ACCESS_TEAM_DOMAIN: ${DIBBLER_ACCESS_TEAM_DOMAIN:-}
+      DIBBLER_ACCESS_AUD: ${DIBBLER_ACCESS_AUD:-}
+      DIBBLER_ACCESS_EMAILS: ${DIBBLER_ACCESS_EMAILS:-}
+      DIBBLER_ADMIN_API_KEY: ${DIBBLER_ADMIN_API_KEY:?set in .env}
+      DIBBLER_FIELD_ENCRYPTION_KEY: ${DIBBLER_FIELD_ENCRYPTION_KEY:?set in .env}
+      DIBBLER_NOTION_TOKEN: ${DIBBLER_NOTION_TOKEN:-}
+      DIBBLER_NOTION_LISTS_DATA_SOURCE_ID: ${DIBBLER_NOTION_LISTS_DATA_SOURCE_ID:-}
+      DIBBLER_NOTION_OWNER_USER_ID: ${DIBBLER_NOTION_OWNER_USER_ID:-}
+      DIBBLER_CALENDAR_OWNER_USER_ID: ${DIBBLER_CALENDAR_OWNER_USER_ID:-}
+      DIBBLER_COZI_ICS_URL: ${DIBBLER_COZI_ICS_URL:-}
+      DIBBLER_OUTLOOK_ICS_URL: ${DIBBLER_OUTLOOK_ICS_URL:-}
+      DIBBLER_MASK_WORK_CALENDAR: ${DIBBLER_MASK_WORK_CALENDAR:-false}
+      # plugins/web's grounded research (db/migrations/0103/0104). The active row in Settings →
+      # Connections → Grounding carries the model, so switching Flash/Argon needs no deploy. Unset
+      # leaves that row's credential unconfigured; this is the one-time env seed for the shared key.
+      DIBBLER_GEMINI_API_KEY: ${DIBBLER_GEMINI_API_KEY:-}
+      # Exa /answer, the second grounding kind. Optional seed; normally set from Settings.
+      DIBBLER_EXA_API_KEY: ${DIBBLER_EXA_API_KEY:-}
+      # Tavily, the second search provider (plugins/web). Optional seed; normally set from Settings.
+      DIBBLER_TAVILY_API_KEY: ${DIBBLER_TAVILY_API_KEY:-}
+      # Not a secret — just tells the frontend (GET /v1/whoami) whether the `backup` service below
+      # has real R2 credentials yet, so it can warn instead of offsite backup silently not running.
+      DIBBLER_BACKUP_CONFIGURED: ${DIBBLER_BACKUP_CONFIGURED:-false}
+      DIBBLER_ORCHESTRATOR_PORT: 8787
+      # Where io/logger.ts writes. Its default (./logs/orchestrator.log) resolves against the
+      # process cwd, which is this image's /app — an ephemeral path nothing on the host reads.
+      # Point it at the ./orchestrator/logs bind mount below instead, so the file `dibbler logs` and
+      # docs/operator-door.md already name on the host is the one this container actually fills.
+      # Override only together with a mount that exposes the new path on the host.
+      DIBBLER_LOG_FILE: ${DIBBLER_LOG_FILE:-/app/orchestrator/logs/orchestrator.log}
+      DIBBLER_LOG_MAX_LINES: ${DIBBLER_LOG_MAX_LINES:-2000}
+      # Public hostname (Traefik/Cloudflare Tunnel route below) — used to build Google Calendar's
+      # OAuth redirect URI (io/googleCalendar.ts, server/httpServer.ts) and the OpenAPI tool
+      # spec's `servers` entry. Falls back to the compose-internal DNS name if unset.
+      DIBBLER_ORCHESTRATOR_BASE_URL: ${DIBBLER_ORCHESTRATOR_BASE_URL:-}
+      # docs/spec.md §6.6 — one local git repo per user under this directory (plugins/documents/
+      # src/gitRepo.ts), on the named volume below so it survives an image rebuild. No remote, but
+      # the `backup` service below now covers offsite durability for this volume nightly.
+      DIBBLER_DOCUMENTS_DIR: /app/content
+      # Full-resolution images attached in chat (db/migrations/0082_chat_message_images.sql).
+      # Deliberately its OWN volume, not /app/content: backup.sh tars the documents volume into the
+      # nightly offsite bundle, and a chat photo is disposable working context — it expires after 30
+      # days and is never part of the canonical record (principles.md §1). A separate volume is
+      # what keeps it out of every backup by construction rather than by a rule someone must
+      # remember.
+      DIBBLER_CHAT_IMAGE_DIR: /app/chat-images
+      # Hardcoded internal wiring an operator never edits, same category as DIBBLER_PG_HOST above
+      # — not a principles.md §12/§13 secret-or-setting decision, just how this container
+      # reaches its sibling by compose-internal DNS name.
+      DIBBLER_DOC_SANDBOX_URL: http://doc-sandbox:8788
+      # Isolated Python analysis (analyze_data). Unset disables the tool and the app boots exactly
+      # as before; the orchestrator probes /healthz once at boot and only offers the tool when the
+      # sandbox answers. Internal-only, same category as DIBBLER_DOC_SANDBOX_URL.
+      DIBBLER_PYTHON_SANDBOX_URL: http://python-sandbox:8789
+      # One WhatsApp bridge for the household, one session per member inside it. The token is
+      # shared by both directions (app -> bridge control API, bridge -> internal ingest). Unset is
+      # a supported state: Settings reports "not configured" and ingest answers 503.
+      DIBBLER_WHATSAPP_BRIDGE_URL: http://whatsapp-bridge:8791
+      DIBBLER_WHATSAPP_BRIDGE_TOKEN: ${DIBBLER_WHATSAPP_BRIDGE_TOKEN:-}
+    ports:
+      # Loopback-only fallback for the frontend/Settings tab (frontend/, adminServer.ts) via
+      # `ssh -L 8787:localhost:8787 <user>@<host>` then http://localhost:8787/ — kept alongside the
+      # public route below, same dual-path precedent as open-webui's own LAN-direct port 3000 next
+      # to its Traefik route.
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - ./orchestrator/logs:/app/orchestrator/logs
+      - dibbler-documents:/app/content
+      # Chat attachments live on their own volume so the nightly backup bundle never picks them up
+      # (see DIBBLER_CHAT_IMAGE_DIR above).
+      - dibbler-chat-images:/app/chat-images
+    networks:
+      - default
+      - traefik-net
+      - sandbox-net
+    # Public route for dibbler.example.com (settings/admin now, a data-verification/visualization
+    # surface for household members later) — see docs/spec.md §7's Correction for the tradeoff
+    # this reverses. Google-login enforcement happens at Cloudflare Access on this hostname, not
+    # here; Traefik/this container only ever see a request Access already approved. Every route
+    # underneath still requires its own bearer token exactly as before (DIBBLER_ADMIN_API_KEY for
+    # /v1/admin/*, DIBBLER_API_KEYS for chat/tools) — Access adds a household-identity gate in
+    # front of that, it doesn't replace it. Open WebUI's own traffic still reaches this container
+    # over traefik-net by container name, entirely separate from this hostname.
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.dibbler.rule=Host(`${DIBBLER_PUBLIC_HOST:-dibbler.example.com}`)"
+      - "traefik.http.services.dibbler.loadbalancer.server.port=8787"
+      # Disambiguates which of this container's two networks Traefik should route through — it's
+      # also on `default` (for Postgres), unlike open-webui which only ever joins
+      # traefik-net.
+      - "traefik.docker.network=traefik-net"
+
+  # Nightly pg_dump + document-repo archive + secrets.enc.env, age-encrypted before it leaves
+  # this host and pushed to an S3-compatible remote (docs/spec.md §6.6's offsite-backup gap;
+  # see backup/README.md for the restore procedure). Provider-agnostic by construction: only the
+  # DIBBLER_BACKUP_S3_* values below are specific to whichever provider you point it at
+  # (Cloudflare R2 today) — backup.sh and this service block never name a provider.
+  #
+  # One bridge for the household, one Baileys session per member inside it (bridge/whatsapp).
+  # Onboarding is in Settings → My settings → WhatsApp: the app calls the control API with the
+  # caller's own user_id, and the bridge posts normalised messages back to the orchestrator's
+  # internal ingest route. No per-member container, no terminal step, no published port. The auth
+  # volume holds every member's linked-device session — treat it as a credential.
+  whatsapp-bridge:
+    build:
+      context: ./bridge/whatsapp
+    container_name: dibbler-whatsapp
+    restart: unless-stopped
+    depends_on:
+      - orchestrator
+    # Same resolver pin as the orchestrator. Without it the bridge saw intermittent
+    # getaddrinfo EAI_AGAIN for web.whatsapp.com, which Baileys reports as a disconnect.
+    dns:
+      - ${DIBBLER_DNS_PRIMARY:-1.1.1.1}
+      - ${DIBBLER_DNS_SECONDARY:-8.8.8.8}
+    environment:
+      DIBBLER_BASE_URL: http://orchestrator:8787
+      DIBBLER_WHATSAPP_BRIDGE_TOKEN: ${DIBBLER_WHATSAPP_BRIDGE_TOKEN:-}
+      WA_AUTH_ROOT: /data
+      WA_PORT: 8791
+      WA_LOG_LEVEL: ${DIBBLER_WHATSAPP_LOG_LEVEL:-info}
+    volumes:
+      - dibbler-whatsapp-auth:/data
+    networks:
+      - default
+
+  # The DIBBLER_BACKUP_S3_*/AGE_PUBLIC_KEY vars are deliberately NOT required (:?) here — unlike
+  # every other secret in this file, leaving them unset must never block `docker compose up` for
+  # the rest of the stack (Compose validates every service's required vars for the whole file
+  # before running anything, even when targeting one service). Until they're real,
+  # entrypoint.sh notices and idles instead of crash-looping; DIBBLER_BACKUP_CONFIGURED (set on
+  # both this service and orchestrator, below) drives the frontend's "backup isn't configured"
+  # warning so the gap stays visible instead of silent.
+  backup:
+    build:
+      context: ./backup
+    container_name: dibbler-backup
+    restart: unless-stopped
+    # Same resolver pin as the orchestrator — rclone's uploads to the offsite bucket resolve
+    # external hostnames and hit the same host-resolver flakiness otherwise.
+    dns:
+      - ${DIBBLER_DNS_PRIMARY:-1.1.1.1}
+      - ${DIBBLER_DNS_SECONDARY:-8.8.8.8}
+    depends_on:
+      - postgres
+    environment:
+      DIBBLER_PG_SUPERUSER: ${DIBBLER_PG_SUPERUSER:-dibbler_admin}
+      DIBBLER_PG_SUPERUSER_PASSWORD: ${DIBBLER_PG_SUPERUSER_PASSWORD:?set in .env}
+      DIBBLER_PG_DATABASE: ${DIBBLER_PG_DATABASE:-dibbler}
+      DIBBLER_PG_HOST: postgres
+      # Block D recovery checkpoints (docs/agent-sql.md): knobs for the checkpoint worker, which
+      # writes encrypted per-mutation checkpoints to DIBBLER_RECOVERY_DIR on the volume below.
+      DIBBLER_RECOVERY_DIR: /recovery
+      DIBBLER_RECOVERY_BUDGET_BYTES: ${DIBBLER_RECOVERY_BUDGET_BYTES:-2147483648}
+      DIBBLER_RECOVERY_MAX_COUNT: ${DIBBLER_RECOVERY_MAX_COUNT:-100}
+      DIBBLER_RECOVERY_GC_HIGH: ${DIBBLER_RECOVERY_GC_HIGH:-0.80}
+      DIBBLER_RECOVERY_GC_LOW: ${DIBBLER_RECOVERY_GC_LOW:-0.60}
+      DIBBLER_RECOVERY_STALE_SECONDS: ${DIBBLER_RECOVERY_STALE_SECONDS:-120}
+      DIBBLER_RECOVERY_POLL_SECONDS: ${DIBBLER_RECOVERY_POLL_SECONDS:-1}
+      DIBBLER_BACKUP_CONFIGURED: ${DIBBLER_BACKUP_CONFIGURED:-false}
+      DIBBLER_BACKUP_CRON_SCHEDULE: ${DIBBLER_BACKUP_CRON_SCHEDULE:-0 3 * * *}
+      # How many backups backup.sh keeps in R2 before pruning the oldest (see backup.sh) — not a
+      # secret, just a knob, same category as the cron schedule above.
+      DIBBLER_BACKUP_RETAIN_COUNT: ${DIBBLER_BACKUP_RETAIN_COUNT:-5}
+      DIBBLER_BACKUP_AGE_PUBLIC_KEY: ${DIBBLER_BACKUP_AGE_PUBLIC_KEY:-}
+      DIBBLER_BACKUP_S3_BUCKET: ${DIBBLER_BACKUP_S3_BUCKET:-}
+      # rclone's generic S3 backend, remote named "backup" — swapping provider later (AWS S3,
+      # Backblaze B2, Wasabi, MinIO) is changing these four values, not this file or backup.sh.
+      RCLONE_CONFIG_BACKUP_TYPE: s3
+      RCLONE_CONFIG_BACKUP_PROVIDER: ${DIBBLER_BACKUP_S3_PROVIDER:-Cloudflare}
+      RCLONE_CONFIG_BACKUP_ENDPOINT: ${DIBBLER_BACKUP_S3_ENDPOINT:-}
+      RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${DIBBLER_BACKUP_S3_ACCESS_KEY_ID:-}
+      RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${DIBBLER_BACKUP_S3_SECRET_ACCESS_KEY:-}
+      RCLONE_CONFIG_BACKUP_ACL: private
+      # Object-key prefix under the shared backup bucket (backup.sh reads it; bigimagine's own
+      # backup service sets "bigimagine" — the two stacks share the bucket, never the prefix).
+      BACKUP_OBJECT_PREFIX: dibbler
+    volumes:
+      - dibbler-documents:/documents:ro
+      - dibbler-recovery:/recovery
+      # Absolute path, not `./secrets.enc.env` — this stack's canonical location on the deploy
+      # host is /opt/stacks/dibbler. A relative path resolves against whatever directory the
+      # `docker compose` client's own cwd maps to, which silently differs from the daemon's view
+      # in some environments (a sandbox mounting the same underlying data at a different path than
+      # the host it talks to over the Docker socket) — bind mounts are resolved by the daemon
+      # against its own filesystem, unlike build context which the client tars and streams. A
+      # relative path there produced a phantom empty directory instead of the real file (Docker
+      # auto-creates a directory for a bind source that doesn't exist rather than erroring),
+      # caught 2026-07-29 when `backup.sh` failed on `cp: omitting directory`.
+      - ${DIBBLER_BACKUP_SECRETS_PATH:-./secrets.enc.env}:/secrets/secrets.enc.env:ro
+    networks:
+      - default
+
+volumes:
+  dibbler-pgdata:
+  dibbler-documents:
+  dibbler-recovery:
+  dibbler-chat-images:
+  dibbler-whatsapp-auth:
+
+networks:
+  traefik-net:
+    external: true
+  # No gateway, no NAT: containers here can talk to each other but not to the internet or to any
+  # service outside this network. The Python sandbox lives alone on it with the orchestrator.
+  sandbox-net:
+    internal: true

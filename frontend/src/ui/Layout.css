@@ -1,0 +1,88 @@
+/* Page/group shell primitives. Layout and spacing only — colour and shape come from tokens.css. */
+
+.page {
+  padding: var(--space-4) var(--space-5) var(--space-8);
+  margin: 0 auto;
+}
+
+.page--40 {
+  max-width: 40rem;
+}
+
+.page--50 {
+  max-width: 50rem;
+}
+
+/* Dense reporting surfaces: wide enough for a table, still capped so a 4K window does not produce
+   a 3000px line. */
+.page--wide {
+  max-width: 80rem;
+}
+
+/* Pinned to the bottom of the scroll area. Same plane as the canvas, so a hairline plus a soft
+   upward shadow does the separating — content scrolling underneath must visibly pass behind it. */
+.sticky-form {
+  position: sticky;
+  bottom: 0;
+  background: var(--color-bg-canvas);
+  display: flex;
+  gap: var(--space-2);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+  box-shadow: 0 -10px 20px -18px color-mix(in srgb, var(--color-text-primary) 35%, transparent);
+  margin-top: var(--space-5);
+}
+
+.sticky-form--wrap {
+  flex-wrap: wrap;
+}
+
+.sticky-form input {
+  flex: 1;
+}
+
+.sticky-form--wrap input {
+  min-width: 7rem;
+}
+
+/* On a phone a form's fields cannot share one line with the action: let the fields shrink (no
+   7rem floor) and give the submit button its own full-width row, which is also the right touch
+   target. `>` matters: a form can also contain chips (Goals suggestions, Checklist day pickers) and
+   those must keep their own compact size rather than each becoming a full-width bar. */
+@media (max-width: 768px) {
+  .sticky-form {
+    flex-wrap: wrap;
+    row-gap: var(--space-2);
+  }
+
+  .sticky-form input,
+  .sticky-form select {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .sticky-form > button {
+    flex: 1 1 100%;
+  }
+}
+
+.group-heading {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-2);
+}
+
+.group-heading--tight {
+  margin-bottom: var(--space-2);
+}
+
+.group-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.group-list--spaced {
+  margin: 0 0 var(--space-4);
+}

@@ -1,0 +1,5 @@
+{
+  "$comment": "Files that already violated the module-preamble contract when the check was introduced. This list may only shrink: fix a file, re-run with --update-baseline, and its entry goes. A file not in this list must be fully compliant.",
+  "count": 0,
+  "entries": {}
+}

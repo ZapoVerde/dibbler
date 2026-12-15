@@ -1,0 +1,235 @@
+.connections-settings {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.connections-two-pane {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.connections-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.connections-list__actions {
+  display: flex;
+  margin-bottom: 2px;
+}
+
+.connections-list__actions .btn {
+  flex: 1;
+  justify-content: center;
+}
+
+.connections-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg-surface);
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.connections-row span:first-child {
+  font-weight: 600;
+}
+
+.connections-row span:not(:first-child) {
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+
+.connections-row:hover:not(.active) {
+  background: var(--color-hover-surface);
+}
+
+.connections-row.active {
+  border-color: var(--color-accent);
+  background: var(--color-hover-surface);
+}
+
+.connections-editor {
+  min-width: 0;
+}
+
+.connection-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.connection-editor__model-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.connection-editor__model-row .field {
+  flex: 1;
+  min-width: 0;
+}
+
+.connection-editor__model-row .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* The app-drawn replacement for <datalist>: an in-flow list, not a floating popup, so the soft
+   keyboard cannot cover it. Kept scrollable and capped so a 450-model OpenRouter catalog does not
+   turn the form into a wall of buttons. */
+.connection-editor__model-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 14rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-raised);
+  box-shadow: var(--elevation-popover);
+}
+
+.connection-editor__model-option {
+  width: 100%;
+  min-height: 2.25rem;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.connection-editor__model-option:hover,
+.connection-editor__model-option.is-selected {
+  background: var(--color-hover-surface);
+}
+
+.connection-editor__model-empty {
+  margin: 0;
+  padding: 6px 10px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-snug);
+}
+
+@media (max-width: 720px) {
+  .connection-editor__model-list {
+    max-height: 12rem;
+  }
+
+  .connection-editor__model-option {
+    min-height: 44px;
+  }
+}
+
+.connection-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.connection-editor label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+@media (max-width: 720px) {
+  .connections-two-pane {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---- Embedding spaces ---------------------------------------------------- */
+
+.embedding-spaces {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.embedding-space-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.embedding-space,
+.embedding-transfer-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+}
+
+.embedding-space.is-active {
+  border-color: var(--color-accent);
+}
+
+.embedding-space__head,
+.embedding-transfer-card__head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.embedding-space__actions,
+.embedding-transfer-card__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.embedding-space-new {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-border);
+}
+
+.embedding-pill {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  background: var(--color-hover-surface);
+  border: 1px solid var(--color-border);
+}
+
+.embedding-pill--active {
+  border-color: var(--color-accent);
+}
+
+.embedding-pill--running {
+  border-color: var(--color-accent);
+}
+
+.embedding-pill--failed {
+  border-color: var(--color-danger);
+}

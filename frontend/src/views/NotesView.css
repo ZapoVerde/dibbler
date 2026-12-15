@@ -1,0 +1,66 @@
+.notes-view {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 1.2rem;
+}
+
+.note-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.note-editor-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  font-size: var(--font-size-sm);
+}
+
+.note-editor-meta button {
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+}
+
+.note-editor-meta button.active {
+  background: var(--color-secondary);
+  color: var(--color-secondary-contrast);
+  border-color: var(--color-secondary);
+}
+
+.note-reminder {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-secondary);
+  white-space: nowrap;
+  margin-left: auto;
+}
+
+.note-reminder input {
+  min-height: var(--control-height-sm);
+  font-size: var(--font-size-base);
+  padding: 0 var(--space-2);
+}
+
+.note-title-input {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  padding: 0.4rem 0.6rem;
+}
+
+.note-content-input {
+  font: inherit;
+  font-size: var(--font-size-base);
+  padding: 0.6rem;
+  resize: vertical;
+}
+
+.note-editor-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}

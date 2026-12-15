@@ -1,0 +1,90 @@
+/* Layout only — colour/shape recipes live in the ui/ primitives (see ../../ui/README.md). */
+
+.shopping-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: 1rem;
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+}
+
+.shopping-generated {
+  margin: 0 0 1rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+}
+
+.list-section li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) 0;
+}
+
+.list-section label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  cursor: pointer;
+}
+
+.list-section li.done label {
+  text-decoration: line-through;
+  color: var(--color-text-faint);
+}
+
+/* The original wording, shown only when it differs from the reconciled headline. */
+.shopping-provenance {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+/* Which planned meal needs this row. Its own line: it is a sentence about why the row exists, not
+   part of the item's name, and it is the reason to keep or drop the row. */
+.shopping-needed {
+  flex-basis: 100%;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.shopping-remove {
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  min-height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
+  font-size: var(--font-size-sm);
+  padding: 0;
+  line-height: 1;
+}
+
+.shopping-remove:hover {
+  color: var(--color-danger);
+}
+
+.shopping-line.estimated {
+  font-style: italic;
+}
+
+.shopping-ticked {
+  margin-top: 1.4rem;
+}
+
+.shopping-amount,
+.shopping-unit {
+  max-width: 9rem;
+}
+
+/* A sentence in place of the generate button when meal planning is turned off. Secondary weight,
+   because it is an explanation rather than a warning: nothing failed, a setting is off. */
+.shopping-hint {
+  color: var(--color-text-muted, var(--color-text-secondary));
+  font-size: var(--font-size-2xs);
+}

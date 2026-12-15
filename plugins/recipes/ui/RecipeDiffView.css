@@ -1,0 +1,134 @@
+/* The version diff. Colour and weight carry added vs removed; no gutters, no columns, no horizontal
+   scroll. Nothing here is decoration — at 375px every character of width belongs to the text. */
+
+.recipe-diff {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+}
+
+.recipe-diff-label {
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--label-letter-spacing);
+  color: var(--color-text-faint);
+}
+
+.recipe-diff-empty {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.diff-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.diff-block-heading {
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--label-letter-spacing);
+  color: var(--color-text-muted);
+}
+
+.diff-list,
+.diff-fields {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.diff-row {
+  display: block;
+  padding: 0.1rem var(--space-1);
+  border-radius: var(--radius-xs);
+  /* The one thing that must never happen: a long ingredient line scrolling sideways. */
+  overflow-wrap: anywhere;
+}
+
+.diff-row.is-same {
+  color: var(--color-text-secondary);
+}
+
+/* Removed: struck and dimmed, but still legible — you need to read what changed. Not a red fill; a
+   full-width red block on a phone reads as an error, and this is history, not a failure. */
+.diff-row.is-removed {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+/* Added: the app's success green, on a very light tint so it reads as "new" without competing with
+   the ingredient text itself. */
+.diff-row.is-added {
+  color: var(--color-text-primary);
+  background: color-mix(in srgb, var(--color-success) 12%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-success);
+}
+
+/* A changed line is ONE row: old struck, then new. The arrow is text rather than an icon so it wraps
+   with the line instead of being stranded at the start of the next one. */
+.diff-row.is-changed {
+  display: block;
+  background: color-mix(in srgb, var(--color-success) 8%, transparent);
+  box-shadow: inset 2px 0 0 var(--color-success);
+}
+
+.diff-old {
+  color: var(--color-text-faint);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+
+.diff-after {
+  color: var(--color-text-primary);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The struck old text and the new text are separated by a visible arrow, which is what makes "one
+   row, two versions" read as a change rather than as a typo. It sits inline so it wraps with them. */
+.diff-row.is-changed .diff-after::before {
+  content: ' → ';
+  color: var(--color-text-faint);
+  font-weight: var(--font-weight-regular);
+}
+
+.diff-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem;
+}
+
+.diff-field-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.diff-field-label::after {
+  content: ':';
+}
+
+.diff-arrow {
+  color: var(--color-text-faint);
+}
+
+.diff-step {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  padding: 0.1rem 0;
+}
+
+.diff-step-section {
+  font-size: var(--font-size-2xs);
+  text-transform: uppercase;
+  letter-spacing: var(--label-letter-spacing);
+  color: var(--color-text-faint);
+}

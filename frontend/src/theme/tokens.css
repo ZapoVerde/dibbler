@@ -1,0 +1,321 @@
+/* Design tokens — the single source of truth for color/space/motion/layout values across every
+   view. Add a new value here, not a hardcoded hex/rem in a view's own CSS file.
+
+   Structure: raw-ish semantic values first (:root = light, :root.dark / body.dark = dark), then the scales
+   that make the app feel like one system rather than 20 hand-picked numbers — spacing, elevation,
+   type, motion, z-index.
+
+   Colour scheme — "cool slate, three deliberate hues". The neutral ramp is a single tinted family
+   (a few degrees toward the indigo accent) rather than pure grey, and the surfaces form a real
+   stack rather than three near-identical greys:
+     canvas  → the page plane          (tinted, recedes)
+     surface → chrome: rails, top bar  (white, sits forward)
+     raised  → cards/menus/modals      (white + a shadow, floats)
+     panel   → inset wells             (tinted, recedes further than the canvas)
+   The three hues keep their existing jobs — indigo marks confirm/submit/active, amber marks
+   "create something new", teal marks focus — so a colour still means something, not just decorates. */
+
+:root {
+  /* --- Surfaces (see the stack note above) --- */
+  --color-bg-canvas: #f6f7fb;
+  --color-bg-surface: #ffffff;
+  --color-bg-raised: #ffffff;
+  --color-bg-panel: #eef1f7;
+
+  /* --- Elevation ---
+     Shadows are tinted with the neutral's own hue rather than pure black, so lifted planes read as
+     part of the palette instead of a grey smudge. */
+  --shadow-1: 0 1px 2px rgba(20, 23, 31, 0.06), 0 1px 3px rgba(20, 23, 31, 0.04);
+  --shadow-2: 0 2px 4px rgba(20, 23, 31, 0.05), 0 6px 14px rgba(20, 23, 31, 0.07);
+  --shadow-3: 0 4px 8px rgba(20, 23, 31, 0.06), 0 14px 28px rgba(20, 23, 31, 0.10);
+  --shadow-4: 0 8px 16px rgba(20, 23, 31, 0.08), 0 28px 56px rgba(20, 23, 31, 0.16);
+
+  /* --- Borders --- */
+  --color-border: #dde2ee;
+  --color-border-subtle: #ecf0f7;
+
+  /* --- Text ---
+     `faint` is still used as *text* in ~65 places (meta lines, school detail), so it has to clear
+     AA on every surface it can sit on, not only the canvas. #5f6979 is 5.18 on the canvas, 5.55 on
+     white, 4.91 on panel/hover and 4.53 on the active row; the previous #667085 failed the darker
+     interaction surfaces. `muted` is #525c6e, which keeps the hierarchy (secondary → muted → faint)
+     and clears 5.50 on active. */
+  --color-text-primary: #14171f;
+  --color-text-secondary: #4d5666;
+  --color-text-muted: #525c6e;
+  --color-text-faint: #5f6979;
+
+  /* --- Brand / interactive --- */
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-accent-contrast: #ffffff;
+  --color-accent-subtle: #eef0fe;
+
+  /* --- Chart ramp ---
+     A categorical sequence for Vega-Lite's category range. Deliberately reuses the three working
+     hues (indigo, teal, amber) and extends them into a distinguishable eight, so a chart reads as
+     part of the app rather than as a default library palette. Light values here, dark values in
+     body.dark below. */
+  --chart-1: #4f46e5;
+  --chart-2: #0d9488;
+  --chart-3: #b45309;
+  --chart-4: #be185d;
+  --chart-5: #1d4ed8;
+  --chart-6: #15803d;
+  --chart-7: #7c3aed;
+  --chart-8: #b91c1c;
+
+  --color-secondary: #9a4708;
+  --color-secondary-hover: #92400e;
+  --color-secondary-contrast: #ffffff;
+
+  --color-tertiary: #0e6e66;
+  --color-tertiary-contrast: #ffffff;
+
+  /* --- Semantic ---
+     `warning` was missing entirely, which is why every warning-text call site in Email/Vision/Usage
+     invented its own orange (`#c9923f`, `#c98a2b`, `#c9a25a`). It is deliberately the same amber as
+     `secondary`: in this palette amber already means "pay attention / create", and one amber is
+     clearer than five. #9a4708 also clears AA on panel/hover (5.66) and active (5.22), where the
+     previous #b45309 was 4.44/4.09; white on it is 6.4:1. */
+  --color-success: #146c34;
+  --color-warning: #9a4708;
+  --color-danger: #b91c1c;
+  --color-danger-bg: #fee2e2;
+  /* Text/glyph colour on a filled danger surface (the destructive dialog's confirm). */
+  --color-danger-contrast: #ffffff;
+  /* Destructive text sitting on a dark surface (a user chat bubble). In the dark theme the bubble
+     is the indigo accent (#4f46e5), where #ffd6d6 is 4.74:1; the previous #ffb4b4 was 3.72. */
+  --color-danger-on-dark: #ffd6d6;
+
+  /* --- Interaction states --- */
+  --color-hover-surface: #eef1f7;
+  --color-active-surface: #e4e8f2;
+
+  /* --- Focus --- */
+  --ring-focus: 0 0 0 3px color-mix(in srgb, var(--color-tertiary) 28%, transparent);
+
+  /* --- Chat bubbles (own contrast pair, not surface tokens above) --- */
+  --color-bubble-user-bg: #1b2130;
+  --color-bubble-user-text: #f3f5fa;
+  --color-bubble-assistant-bg: #ffffff;
+  --color-bubble-assistant-text: #14171f;
+
+  /* --- Radius scale ("curves") ---
+     Concentric rather than one-value-fits-all: `md` is the control radius every button/input uses,
+     `lg` is for the containers those controls sit in, `xs` is for inline chips/tags.
+     `pill` is *only* for genuinely round things — dots, progress tracks, avatar circles. A chip is
+     a control, not a lozenge: full rounding on a 1.75rem-tall control read as an oversized capsule,
+     so chips use `xs`. */
+  --radius-xs: 0.25rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.875rem;
+  --radius-pill: 999px;
+
+  /* --- Control sizes ---
+     One height ladder for every button/input/select, so a row of controls lines up by construction
+     rather than because each view happened to pick the same padding. `lg` is the touch target for a
+     standalone primary action (44px, WCAG 2.5.5); `sm` is for controls nested inside a row of data. */
+  --control-height-sm: 1.75rem;
+  --control-height-md: 2.25rem;
+  --control-height-lg: 2.75rem;
+  /* The minimum touch target (WCAG 2.5.5): a 44px box, regardless of what a control's own visual
+     height is. The textarea expander and anything else a thumb must hit on a phone use this. */
+  --tap-target-min: 2.75rem;
+  /* Alias for the medium rung. A few older stylesheets ask for `--control-height` with a hardcoded
+     rem fallback, which is how a 2.2rem field ended up one pixel off every other control. */
+  --control-height: var(--control-height-md);
+  --control-pad-x-sm: var(--space-2);
+  --control-pad-x-md: var(--space-3);
+  --control-pad-x-lg: var(--space-4);
+
+  /* --- Chip ladder ---
+     A chip is a small toggle/tag: shorter than a control, tighter padding, `xs` corners. One recipe
+     for every chip in the app (filters, tags, day pickers, suggestions). */
+  --chip-height: 1.5rem;
+  --chip-pad-x: var(--space-2);
+
+  /* --- Spacing scale ---
+     4px base. Every gap/padding in the app should land on one of these so vertical rhythm is
+     consistent across views that were each picking their own 0.3/0.4/0.6/0.7rem. */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4rem;
+
+  /* --- Elevation ramp --- */
+  --elevation-flat: none;
+  --elevation-card: var(--shadow-1);
+  --elevation-popover: var(--shadow-2);
+  --elevation-modal: var(--shadow-3);
+  --elevation-drawer: var(--shadow-4);
+
+  /* --- Layout --- */
+  --topbar-height: 3rem;
+
+  /* The dimming layer behind an overlay surface (the phone app-menu sheet, a modal). One value so a
+     sheet and a dialog cannot dim the app to two different greys. */
+  --color-scrim: rgba(9, 11, 16, 0.42);
+
+  /* --- Legacy aliases ---
+     Seven names were referenced across Email/Vision/Usage before they existed, always with a
+     hardcoded fallback colour (`var(--color-surface-alt, rgba(255,255,255,.06))`) — a second
+     palette compiled into those views. They are defined here as aliases of the real tokens so those
+     call sites resolve to the palette instead of to their own fallback. Prefer the canonical name
+     in new code; these exist so a migration can happen one view at a time. */
+  --color-surface: var(--color-bg-surface);
+  --color-surface-alt: var(--color-bg-panel);
+  --color-text: var(--color-text-primary);
+  --font-mono: var(--font-family-mono);
+
+  /* --- Typography ---
+     One family, two roles: `--font-family` for UI text, `--font-family-mono` for code. */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-family-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Scale: 2xs/xs/sm are captions, meta text, uppercase section labels. md/base are the default
+     UI/body sizes. lg/xl/2xl are titles — lg for a section heading, xl for a record's own title,
+     2xl for a view's headline. */
+  --font-size-2xs: 0.7rem;
+  --font-size-xs: 0.775rem;
+  --font-size-sm: 0.85rem;
+  /* Not for text-entry controls: iOS zooms a focused field below 16px. Fields use --font-size-base. */
+  --font-size-md: 0.925rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.4rem;
+  --font-size-2xl: 1.75rem;
+
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --leading-tight: 1.15;
+  --leading-snug: 1.35;
+  --leading-normal: 1.55;
+  /* A single line at its own box height — used by glyph controls whose box sets the rhythm. */
+  --leading-none: 1;
+
+  --label-letter-spacing: 0.06em;
+
+  /* --- Motion ---
+     Short and ease-out: things should feel immediate and settle, never bounce. */
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 260ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The one transition every control shares: a colour/ring settle, never a size change. */
+  --transition-control: color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+
+  /* --- Layering ---
+     A strict ladder, because "which panel wins" was previously decided by whichever stylesheet
+     happened to declare a bigger number:
+       sticky   → bars that scroll inside a view
+       nav      → the app chrome above them
+       drawer   → slide-over side panels (the left rail, chat settings rail)
+       popover  → menus/dropdowns. ALWAYS above a drawer: a menu opened from the chrome must never
+                  be covered by a side panel, which is exactly what happened when the brand menu and
+                  the mobile rail shared one z-index and DOM order broke the tie.
+       modal    → dialogs, above everything except toasts
+       sheet    → a surface opened from inside a modal (the multi-line text sheet)
+       toast    → last word. */
+  --z-sticky: 10;
+  --z-nav: 20;
+  --z-drawer: 30;
+  --z-popover: 40;
+  --z-modal: 1000;
+  /* A surface opened from inside a modal (the multi-line text sheet): above the dialog it came
+     from, still below a toast, which must never be covered by anything the reader summoned. */
+  --z-sheet: 1050;
+  --z-toast: 1100;
+}
+
+:root.dark,
+body.dark {
+  /* --- Surfaces --- */
+  --color-bg-canvas: #0e1015;
+  --color-bg-surface: #161a22;
+  --color-bg-raised: #222835;
+  --color-bg-panel: #1c212b;
+
+  /* The legacy aliases are declared on :root, where they resolve against the light palette. A
+     dark-scope copy is what makes a view still on the old name follow the theme; ExtensionsView's
+     entry surface and the PluginsPanel orphan note were both resolving to #fff on a dark page. */
+  --color-surface: var(--color-bg-surface);
+  --color-surface-alt: var(--color-bg-panel);
+  --color-text: var(--color-text-primary);
+
+  /* A dark canvas needs a slightly stronger dimming layer than the light one. */
+  --color-scrim: rgba(0, 0, 0, 0.55);
+
+  /* --- Elevation (dark lifts by lightness as much as shadow) --- */
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-2: 0 2px 6px rgba(0, 0, 0, 0.45);
+  --shadow-3: 0 8px 20px rgba(0, 0, 0, 0.55);
+  --shadow-4: 0 16px 40px rgba(0, 0, 0, 0.62);
+
+  /* --- Borders --- */
+  --color-border: #2b313e;
+  --color-border-subtle: #232833;
+
+  /* --- Text ---
+     Lightened alongside the light-side darkening so the same roles clear AA on the panel, hover and
+     active surfaces as well as the canvas. */
+  --color-text-primary: #edf0f7;
+  --color-text-secondary: #aeb6c6;
+  --color-text-muted: #9aa5b8;
+  --color-text-faint: #8f9aad;
+
+  /* --- Brand / interactive --- */
+  --color-accent: #818cf8;
+  --color-accent-hover: #a5b4fc;
+  --color-accent-contrast: #10131a;
+  --color-accent-subtle: #232a4d;
+
+  --color-secondary: #fbbf24;
+  --color-secondary-hover: #fcd34d;
+  --color-secondary-contrast: #10131a;
+
+  --color-tertiary: #2dd4bf;
+  --color-tertiary-contrast: #10131a;
+
+  /* --- Chart ramp ---
+     Lifted for contrast against the dark raised surface; the same eight hues, not a second
+     palette. vega-embed reads these live on a body.dark class change. */
+  --chart-1: #818cf8;
+  --chart-2: #2dd4bf;
+  --chart-3: #fbbf24;
+  --chart-4: #f472b6;
+  --chart-5: #60a5fa;
+  --chart-6: #4ade80;
+  --chart-7: #c084fc;
+  --chart-8: #f87171;
+
+  /* --- Semantic --- */
+  --color-success: #4ade80;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-danger-bg: #3b1d1d;
+  --color-danger-contrast: #10131a;
+  --color-danger-on-dark: #ffd6d6;
+
+  /* --- Interaction states --- */
+  --color-hover-surface: #1e232e;
+  --color-active-surface: #262e3c;
+
+  /* --- Chat bubbles --- */
+  --color-bubble-user-bg: #4f46e5;
+  --color-bubble-user-text: #ffffff;
+  --color-bubble-assistant-bg: #1e2430;
+  --color-bubble-assistant-text: #edf0f7;
+}

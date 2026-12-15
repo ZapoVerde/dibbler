@@ -1,0 +1,7 @@
+/* Icons inherit the colour of their label (stroke="currentColor"), so there is one treatment, not a
+   light and a dark one. `flex-shrink: 0` because an icon inside an ellipsised label must not be the
+   thing that collapses. */
+.icon {
+  flex-shrink: 0;
+  display: block;
+}

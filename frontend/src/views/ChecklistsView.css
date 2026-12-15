@@ -1,0 +1,154 @@
+/* Layout only for the Checklists section. Colour/shape/controls come from ui/. */
+
+.checklists-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.checklists-count {
+  color: var(--color-text-primary);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.checklists-hint {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.checklist-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  padding: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.checklist-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.checklist-card-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.checklist-card-title-row h3 {
+  margin: 0;
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-semibold);
+}
+
+.checklist-card-actions {
+  display: flex;
+  flex: 0 0 auto;
+  gap: var(--space-1);
+}
+
+.checklist-card-schedule {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.checklist-card-items-count {
+  color: var(--color-text-faint);
+}
+
+.checklist-card-items {
+  list-style: disc;
+  margin: 0;
+  padding-left: var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.checklist-card-items li {
+  padding: 1px 0;
+}
+
+.checklists-form input:first-of-type {
+  flex: 2 1 18rem;
+}
+
+.checklists-form-error {
+  flex: 1 1 100%;
+}
+
+.checklist-field {
+  display: flex;
+  flex: 1 1 10rem;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.checklist-field--wide {
+  flex: 1 1 100%;
+}
+
+.checklist-field-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+}
+
+.checklist-days {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.checklist-days-summary,
+.checklist-window-summary {
+  color: var(--color-text-faint);
+  font-size: var(--font-size-xs);
+}
+
+.checklist-days-summary {
+  margin-left: var(--space-1);
+}
+
+.checklist-times {
+  flex-direction: row;
+  align-items: flex-end;
+}
+
+.checklist-times input {
+  flex: 1 1 6rem;
+}
+
+.checklist-items-input {
+  min-height: 5rem;
+  padding: var(--space-2) var(--control-pad-x-md);
+  resize: vertical;
+}
+
+@media (max-width: 768px) {
+  .checklist-card-head {
+    flex-direction: column;
+  }
+
+  .checklist-card-actions {
+    width: 100%;
+  }
+
+  .checklists-form input:first-of-type {
+    flex: 1 1 100%;
+  }
+}

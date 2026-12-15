@@ -1,0 +1,20 @@
+{
+  "name": "@dibbler/plugin-calendar",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "version": "0.0.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "check": "tsc --noEmit",
+    "verify": "npm run build && node scripts/verify-calendar.mjs"
+  },
+  "dependencies": {
+    "@dibbler/orchestrator": "*",
+    "node-ical": "^0.27.1"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.2"
+  }
+}

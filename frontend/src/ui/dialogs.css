@@ -1,0 +1,45 @@
+/* Dialog chrome — the Modal primitive plus the small typographic bits a question needs.
+   Nothing here is a new surface: the panel, scrim, radius and shadow all come from Modal.css. */
+
+.dialog {
+  width: min(26rem, calc(100vw - var(--space-6)));
+}
+
+.dialog-title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  line-height: var(--leading-snug);
+}
+
+.dialog-body {
+  margin: 0 0 var(--space-4);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+  line-height: var(--leading-normal);
+}
+
+.dialog-label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0 0 var(--space-5);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-sm);
+}
+
+.dialog-label .field {
+  font-size: var(--font-size-base);
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+/* The prompt field is the only thing that should autofocus; a destructive confirm deliberately
+   leaves focus on the panel. Focus styling comes from Field.css. */
+.dialog .field:focus {
+  outline: none;
+}

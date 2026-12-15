@@ -1,0 +1,224 @@
+/* One recipe's page. Layout and spacing only — the page column, chips, buttons and empty state come
+   from ui/. The print block at the end is the one place this stylesheet hides app chrome. */
+
+.recipe-page {
+  padding-bottom: var(--space-8);
+}
+
+.recipe-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.recipe-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.recipe-head-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--space-1);
+}
+
+.recipe-star {
+  min-width: var(--control-height-md);
+  min-height: var(--control-height-md);
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: var(--font-size-lg);
+  line-height: 1;
+  color: var(--color-text-faint);
+}
+
+.recipe-star.is-on {
+  color: var(--color-danger);
+}
+
+/* The rating sits under the title, not beside the heart: a score is something you read, the heart is
+   something you press, and putting them on one line made both look like a toggle. */
+.recipe-rating {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  min-height: var(--control-height-md);
+}
+
+.recipe-rating-label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.recipe-meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin: var(--space-1) 0 0;
+}
+
+/* The one outbound link in this package: where this recipe was imported from. A real browser tab,
+   unlike opening the recipe itself, which is a Dibbler tab. */
+.recipe-source {
+  display: inline-block;
+  margin-top: var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-accent);
+}
+
+.recipe-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-2) 0 0;
+}
+
+.recipe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+}
+
+/* Deleting is the one destructive action here, and it sits in a row of quiet ones — so it takes the
+   danger colour only on hover, which is the same bargain icon-danger makes for a row control. */
+.recipe-delete:hover:not(:disabled) {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.recipe-scale {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: var(--space-3) 0;
+  font-size: var(--font-size-sm);
+}
+
+.recipe-scale input {
+  width: 4rem;
+  margin: 0 var(--space-1);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  font-size: var(--font-size-base);
+  text-align: center;
+}
+
+.recipe-scale .status-text {
+  color: var(--color-text-muted);
+}
+
+.ingredients-heading {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.ingredients-heading h3 {
+  margin: 0;
+}
+
+.recipe-detail ul {
+  padding-left: var(--space-5);
+}
+
+.ingredient-amount {
+  font-weight: var(--font-weight-semibold);
+}
+
+.raw-toggle {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  background: none;
+  border: none;
+  min-height: 0;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.ingredient-raw {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+/* Deleting a recipe leaves this tab looking at nothing. The panel offers the board rather than
+   closing the tab, which the view does not own. */
+.recipe-gone-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-3);
+}
+
+/* Printing the recipe prints the recipe: the tab strip, the title bar, the rail and every floating
+   surface are chrome for the screen, not the page. The browser's own "Save as PDF" then produces a
+   clean sheet — no server-side renderer, which would be a second formatting engine. */
+@media print {
+  .tab-bar,
+  .view-titlebar,
+  .sidebar,
+  .plugin-failure-banner,
+  .timer-strip,
+  .recipe-actions,
+  .recipe-scale,
+  .raw-toggle,
+  .error-banner,
+  .toast-stack,
+  .modal-overlay {
+    display: none !important;
+  }
+
+  .app,
+  .app-body,
+  .app-main,
+  .view-container,
+  .page {
+    display: block;
+    overflow: visible;
+    height: auto;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .recipe-page {
+    padding: 0;
+  }
+
+  .recipe-detail {
+    color: #000;
+  }
+
+  .recipe-detail a {
+    color: inherit;
+  }
+
+  .recipe-detail li,
+  .recipe-detail p {
+    break-inside: avoid;
+  }
+}
+
+/* Where a copied recipe came from. Quiet: it is lineage, not a warning. */
+.recipe-forked-from {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-faint);
+}
+
+.recipe-forked-link {
+  min-height: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}

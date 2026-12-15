@@ -1,0 +1,16 @@
+{
+  "name": "@dibbler/whatsapp-bridge",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Read-only WhatsApp linked-device bridge for the Dibbler archive.",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "verify": "node scripts/verify-redact.mjs"
+  },
+  "dependencies": {
+    "@whiskeysockets/baileys": "7.0.0-rc14",
+    "pino": "^9.0.0"
+  }
+}

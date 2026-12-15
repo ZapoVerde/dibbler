@@ -1,0 +1,159 @@
+/* The home panel: the day's deck on top, a launcher below. Layout only — every surface, chip and
+   label inside comes from ui/. */
+
+.home-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-6);
+  width: 100%;
+  max-width: 46rem;
+  padding: var(--space-6) var(--space-4) var(--space-8);
+  margin: 0 auto;
+}
+
+.home-deck {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.home-launcher {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.home-launcher-title {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+.home-launcher-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  width: 100%;
+}
+
+.home-launcher-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.home-launcher-heading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-2xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--label-letter-spacing);
+  text-transform: uppercase;
+  color: var(--color-text-faint);
+}
+
+.home-launcher-heading .icon {
+  color: var(--color-text-muted);
+}
+
+.home-launcher-items {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* A launcher tile is a chip's sibling: same height ladder, same radius, but allowed to grow with its
+   label. It is a real destination, so it gets the hover fill a chip has. */
+.home-launcher-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-family: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+  transition: var(--transition-control);
+}
+
+.home-launcher-item:hover {
+  background: var(--color-hover-surface);
+  color: var(--color-text-primary);
+  border-color: var(--color-border);
+}
+
+.home-launcher-item .icon {
+  color: var(--color-text-muted);
+}
+
+.home-launcher-item:hover .icon {
+  color: var(--color-accent);
+}
+
+.home-launcher-item:focus-visible {
+  outline: 2px solid var(--color-tertiary);
+  outline-offset: 2px;
+}
+
+/* Chat is the default destination, so it is the one filled tile on the screen. */
+.home-launcher-item--primary {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: var(--color-accent-contrast);
+}
+
+.home-launcher-item--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+  color: var(--color-accent-contrast);
+}
+
+.home-launcher-item--primary .icon,
+.home-launcher-item--primary:hover .icon {
+  color: var(--color-accent-contrast);
+}
+
+/* Compact: inside an empty chat the deck is the point and the launcher is a footnote, so the labels
+   drop to a single wrapping row and the tiles lose their border. */
+.home-panel--compact {
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+
+.home-panel--compact .home-launcher-groups {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+/* With the headings dropped, the group wrappers carry no meaning on screen — `display: contents`
+   lets all destinations flow into one wrapping run instead of five short rows. */
+.home-panel--compact .home-launcher-group,
+.home-panel--compact .home-launcher-items {
+  display: contents;
+}
+
+.home-panel--compact .home-launcher-item {
+  border-color: transparent;
+  background: transparent;
+  font-size: var(--font-size-xs);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+}
+
+.home-panel--compact .home-launcher-item:hover {
+  background: var(--color-hover-surface);
+}
