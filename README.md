@@ -25,7 +25,7 @@ what happens across them. It runs on your hardware, with the model you choose.
 ## A Saturday night
 
 You sit down to plan meals for the week. The agent checks your calendar and tells you who will
-be at dinner each night — for one night, three people, with one maybe late from soccer training.
+be at dinner each night, for one night, three people, with one maybe late from soccer training.
 It remembers that you want vegetarian food, and that your wife is lactose intolerant when she is
 there, and shapes the plan around who is actually coming.
 
@@ -44,7 +44,7 @@ person, and that person is on the calendar.
 ## Your data, your model
 
 The more useful an assistant becomes, the more it knows about your life, and conversations can
-become very personal surprisingly quickly. I love talking to AI, but I'm not comfortable handing
+become personal surprisingly quickly. I love talking to AI, but I'm not comfortable handing
 over my most personal thoughts to an entity driven to profit from it.
 
 You shouldn't have to give up control of your personal history to have an assistant that
