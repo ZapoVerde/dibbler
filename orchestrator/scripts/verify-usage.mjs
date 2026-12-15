@@ -118,7 +118,7 @@ const report = await getUsageReport(db, {
   days: 30,
   from,
   to,
-  timezone: 'Australia/Perth',
+  timezone: 'Asia/Singapore',
   kind: 'chat',
 });
 
@@ -149,7 +149,7 @@ assert(scoped.length === 5, 'the report issues exactly five reads (totals, kinds
 assert(scoped.every((entry) => entry.params[0] === 'user-1'), 'every read is scoped to the authenticated caller');
 assert(scoped.every((entry) => entry.params[3] === 'chat'), 'every read carries the selected kind filter');
 assert(
-  pool.seen.some((entry) => entry.sql.includes('timezone($5') && entry.params[4] === 'Australia/Perth'),
+  pool.seen.some((entry) => entry.sql.includes('timezone($5') && entry.params[4] === 'Asia/Singapore'),
   'the daily series buckets in the household timezone, not UTC',
 );
 assert(
@@ -164,7 +164,7 @@ const household = await getUsageReport(createPostgresClient(householdPool), {
   days: 30,
   from,
   to,
-  timezone: 'Australia/Perth',
+  timezone: 'Asia/Singapore',
 });
 
 assert(household.scope === 'household', 'a household report echoes scope "household"');
@@ -211,7 +211,7 @@ assert(household.byUser[0].totalTokens === 390 && household.byUser[1].calls === 
     return realQuery(sql, params);
   };
 
-  const tool = createGetUsageTool({ timezone: async () => 'Australia/Perth' });
+  const tool = createGetUsageTool({ timezone: async () => 'Asia/Singapore' });
   assert(tool.definition.name === 'get_usage', 'the tool is registered under the name the model sees');
   assert(
     tool.definition.parameters.additionalProperties === false,

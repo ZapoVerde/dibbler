@@ -1,7 +1,7 @@
 // Proves the household-timezone default is a non-guess, and that no module has quietly put a
 // regional zone back.
 //
-// Why this exists: `Australia/Perth` used to be the fallback for `workspace_timezone` in nine
+// Why this exists: a single regional zone used to be the fallback for `workspace_timezone` in nine
 // places. A regional default fails in the worst possible direction — it is exactly right for the
 // person who wrote it and silently wrong for everyone else, so nobody who could fix it ever sees
 // the bug. UTC is the opposite: visibly wrong, immediately reported.
@@ -42,7 +42,7 @@ assert(
 // been replaced by a constant again.
 assert(utcOffsetAt('Australia/Sydney', '2026-02-02') === '+11:00', 'a summer date in a DST zone reports its daylight offset');
 assert(utcOffsetAt('Australia/Sydney', '2026-07-20') === '+10:00', 'a winter date in the same zone reports its standard offset');
-assert(utcOffsetAt('Australia/Perth', '2026-02-02') === '+08:00', 'a zone without DST still reports the right offset');
+assert(utcOffsetAt('Asia/Singapore', '2026-02-02') === '+08:00', 'a zone without DST still reports the right offset');
 assert(utcOffsetAt('UTC', '2026-02-02') === '+00:00', 'UTC is zero');
 assert(utcOffsetAt('Asia/Kolkata', '2026-02-02') === '+05:30', 'a half-hour offset is preserved rather than rounded');
 assert(

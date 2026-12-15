@@ -6,7 +6,7 @@
  * The chat-lane RAG tool (docs/chat-memory.md) — same shape as
  * plugins/documents/src/searchDocumentsTool.ts, chat_chunks in place of document_chunks. Scoped to
  * the calling chat only (ctx.db's RLS still applies user_id, but chat_id further narrows to "this
- * conversation" — deliberately not a cross-chat search, since Canonize's own chat lane is per-chat
+ * conversation" — deliberately not a cross-chat search, since chat recall is per-chat
  * too and there's no product need yet to search a different chat's history from this one).
  *
  * Deliberately a tool the LLM chooses to call, not something silently injected into every prompt

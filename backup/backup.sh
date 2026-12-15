@@ -5,9 +5,9 @@
 # whatever S3-compatible remote "backup" points at (see entrypoint.sh — provider-agnostic by
 # design, only the rclone remote's env-var values are provider-specific).
 #
-# BACKUP_OBJECT_PREFIX (no DIBBLER_/BIGIMAGINE_ prefix — generic to whichever stack sets it)
-# names this stack's object-key prefix under the shared bucket; each stack's docker-compose.yml
-# sets it explicitly (dibbler vs bigimagine). Deliberately no default below — an unset var
+# BACKUP_OBJECT_PREFIX (no DIBBLER_ prefix — generic to whichever stack sets it) names this
+# stack's object-key prefix under the shared bucket; each stack's docker-compose.yml sets it
+# explicitly. Deliberately no default below — an unset var
 # fails loudly here (set -u) rather than silently writing under the wrong stack's prefix.
 set -euo pipefail
 

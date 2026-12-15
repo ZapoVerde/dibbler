@@ -192,7 +192,7 @@ assert(
       async withUserScope(_u, fn) { return fn(fakeSession); },
       async withSystemScope(fn) { return fn(fakeSession); },
     },
-    settings: { async get(key) { return key === 'vision_model_id' ? 'conn:model' : key === 'workspace_timezone' ? 'Australia/Perth' : undefined; }, async set() {} },
+    settings: { async get(key) { return key === 'vision_model_id' ? 'conn:model' : key === 'workspace_timezone' ? 'Asia/Singapore' : undefined; }, async set() {} },
     chatStore: { async save() { return 'aa/x.png'; }, async read() { return { bytes: Buffer.from('x'), mimeType: 'image/png' }; } },
     visionStore: { async save() { return 'aa/x.png'; }, async read() { return { bytes: Buffer.from('x'), mimeType: 'image/png' }; } },
     visionModels: async () => [{ id: 'conn:model', connectionId: 'conn', connectionName: 'c', model: 'model' }],

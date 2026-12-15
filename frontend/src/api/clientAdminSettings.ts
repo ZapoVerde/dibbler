@@ -112,7 +112,7 @@ export async function adminSetNotificationSettings(
  *  a flagged member's own browser needs to know whether to ask for a password before revealing the
  *  two sections. Not a secret by docs/principles.md §12 — it protects nothing the shared key
  *  has not already granted — so it is read back in full and compared client-side, the same posture
- *  as BigImagine's screen-lock overlay. `password: ''` means the prompt is off. */
+ *  as a typical screen-lock overlay. `password: ''` means the prompt is off. */
 export async function getPrivateSectionsSettings(apiKey: string | null): Promise<PrivateSectionsSettings> {
   const res = await fetch('/v1/private-sections', { headers: authHeaders(apiKey) });
   if (!res.ok) throw new ApiError(res.status, await parseErrorBody(res));
@@ -156,7 +156,7 @@ export async function adminSetCalendarSettings(
   if (!res.ok) throw new ApiError(res.status, await parseErrorBody(res));
 }
 
-/** docs/chat-memory.md — mirrors SillyTavern-Canonize's own "Connections & Prompts" panel: a
+/** docs/chat-memory.md — mirrors a typical "Connections & Prompts" panel: a
  *  connection override for the rolling-sync pipeline plus a "default + bespoke" prompt per stage.
  *  Same no-restart shape as timezone/recipe-settings: chatMemorySync.ts reads all of this live on
  *  every tick. */

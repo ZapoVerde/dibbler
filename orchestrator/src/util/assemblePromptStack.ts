@@ -4,7 +4,7 @@
  * @architectural-role Pure Function — walks a prompt stack's ordered slots against resolved
  *   context fields and returns the items the model should receive, in that exact order
  * @description
- * This is Dibbler's adaptation of BigImagine's proven "Monolithic" Prompt Stack assembler. It is a
+ * This is Dibbler's adaptation of a proven "Monolithic" Prompt Stack assembler. It is a
  * pure function of (fields, slots): no Postgres, no settings, no LLM. The server-side resolver in
  * server/promptAssembly/promptStack.ts reads a chat's stack rows and resolves each marker's live
  * value, then hands both in here. Keeping assembly pure is what lets the editor, the live turn,
@@ -13,7 +13,7 @@
  * Every marker is a string source, including recent_history. That is deliberate: rendering the
  * conversation into the ordered context block is what allows history to sit at any persisted slot
  * position while the whole stack still reaches the model as one system block. It also matches the
- * BigImagine reference, where all marker-backed messages are role 'system'.
+ * other implementations, where all marker-backed messages are role 'system'.
  *
  * Custom slots are context text too. Role-bearing custom user/assistant blocks are deliberately
  * not supported in this first version: putting them at arbitrary positions would require multiple

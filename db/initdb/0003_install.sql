@@ -1250,7 +1250,7 @@ create index chat_sync_points_by_chat on chat_sync_points (chat_id, ordinal desc
 -- content is the raw transcript slice (chunkChatTranscript.ts's turn-pair grouping); summary is a
 -- one/two-sentence AI-generated gist of that slice (classifyChatChunk.ts), embedded and stored
 -- alongside it so recall_chat_history can show a quick gist without re-fetching the full excerpt.
--- Only content is embedded, not summary — a second embedding lane (Canonize's "content + header"
+-- Only content is embedded, not summary — a second embedding lane (a "content + header"
 -- two-lane retrieval) is a real refinement but not something to build speculatively; single-lane
 -- content search already works for search_documents at the same household scale.
 --
@@ -1289,7 +1289,7 @@ create index chat_chunks_by_chat on chat_chunks (chat_id, ordinal);
 -- Bounded via topic_key: distillChatMemory.ts is given the chat's current entries and asked to
 -- return the current set of ideas worth keeping, reusing an existing topic_key when it's a
 -- continuation of the same thread and coining a new one only for a genuinely new topic — same
--- "arc tag" idea Canonize's plot lorebook uses to avoid appending a fresh row for every update to
+-- "arc tag" idea plot lorebooks use to avoid appending a fresh row for every update to
 -- the same ongoing thread. The upsert on (chat_id, topic_key) is what makes that bounded: updating
 -- an existing topic replaces its row rather than piling on a new one.
 create table chat_memory_entries (
@@ -1663,7 +1663,7 @@ alter table chat_messages add column if not exists active_swipe_id uuid
 -- order for a chat turn. Apply by hand against an existing database:
 --   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0049_prompt_stacks.sql
 --
--- This is the Dibbler adaptation of the proven BigImagine Prompt Stack: slots are ordered once by
+-- This is the Dibbler adaptation of a proven Prompt Stack design: slots are ordered once by
 -- the user and never reordered at runtime. A marker slot pulls one known context source (date,
 -- system, household memory, chat memory, recent history); a custom slot is literal text. The
 -- assembler is a pure function (orchestrator/src/util/assemblePromptStack.ts), so it never reads
@@ -1674,7 +1674,7 @@ alter table chat_messages add column if not exists active_swipe_id uuid
 -- array in and out, same "whole small object at a time" shape prompt_presets already uses.
 --
 -- Built-ins are owned by a fixed system user so the read-side RLS policy can expose them to every
--- user while no real user can edit or delete them. This mirrors BigImagine's own builtin shape.
+-- user while no real user can edit or delete them. This follows the usual builtin pattern.
 
 create table if not exists prompt_stacks (
   stack_id   uuid primary key default gen_random_uuid(),
@@ -1691,8 +1691,8 @@ create table if not exists prompt_stack_slots (
   stack_id       uuid not null references prompt_stacks(stack_id) on delete cascade,
   position       integer not null,
   slot_type      text not null check (slot_type in ('marker', 'custom')),
-  -- Required for a marker slot; null for a custom slot. An open text vocabulary (like BigImagine's
-  -- context_stack_slots) so adding a marker is additive, not a migration.
+  -- Required for a marker slot; null for a custom slot. An open text vocabulary so adding a marker
+  -- is additive, not a migration.
   marker_key     text,
   enabled        boolean not null default true,
   label          text,
@@ -1749,7 +1749,7 @@ alter table chat_sessions
   add column if not exists prompt_stack_id uuid references prompt_stacks(stack_id) on delete set null;
 
 -- The user's chosen default for new chats. Lives on users rather than as an is_default flag on
--- prompt_stacks for the same reason BigImagine's default_context_stack_preset_id does: a builtin
+-- prompt_stacks: a builtin
 -- row is shared, so flagging it would make one user's default every user's default. on delete set
 -- null clears a default silently when its stack is deleted.
 alter table users
@@ -2400,8 +2400,7 @@ grant select, insert, update, delete on user_credentials to dibbler_app;
 
 -- ===== [core] 0075_connection_registry.sql =====
 
--- Admin-managed connection registry (ported from BigImagine's llm_connections /
--- image_connections shape).
+-- Admin-managed connection registry (llm_connections / image_connections shape).
 --
 -- Why this replaces the env-defined DIBBLER_LLM_PROFILES map: a named connection is runtime
 -- config that changes far more often than the rest of the deployment (docs/principles.md §13),
@@ -2416,7 +2415,7 @@ grant select, insert, update, delete on user_credentials to dibbler_app;
 -- is_active is the single chat default. It is enforced by a partial unique index rather than
 -- trusting application code to keep the "exactly one" invariant. Image connections use the same
 -- shape scoped per purpose, so a household can default background, portrait, and background-removal
--- renders independently (BigImagine's image_connections_one_active_per_purpose).
+-- renders independently (the image_connections_one_active_per_purpose index).
 --
 -- Applied by hand, same as every post-initdb migration:
 --   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0075_connection_registry.sql
@@ -2703,7 +2702,7 @@ create table checklists (
 
   -- The zone the schedule's weekdays and clock are interpreted in. A household usually has one
   -- value (household_timezone), copied here so a checklist keeps meaning if that setting changes.
-  timezone     text not null default 'Australia/Perth',
+  timezone     text not null default 'UTC',
 
   -- Paused checklists keep their row and history but never appear on the brief.
   active       boolean not null default true,
@@ -3324,9 +3323,8 @@ comment on column users.is_admin is
 -- and Goals workspace can hide them from everyone except a flagged account (users.is_admin, 0085)
 -- and, on a wide screen, ask for a password before revealing them. This key stores that password.
 --
--- Same posture as BigImagine's screen-lock password (db/migrations/0050_screen_lock_settings.sql
--- there, ScreenLockOverlay.tsx): it is a privacy shield for an unattended/shared screen, not a
--- capability. Possessing it grants nothing the household API key / Access identity has not already
+-- Same posture as a typical screen-lock password: it is a privacy shield for an unattended/shared
+-- screen, not a capability. Possessing it grants nothing the household API key / Access identity has not already
 -- granted — the quotes table is already RLS-scoped to its owner, so no other member can read these
 -- rows through the API either way. It is therefore plaintext and read back in full, not a write-only
 -- secret (docs/principles.md §12). Empty (the default) means "ask for no password"; the flag
@@ -3417,7 +3415,7 @@ alter table orchestrator_settings add constraint orchestrator_settings_key_check
 -- DIBBLER_ACCESS_EMAILS).
 --
 -- Unique on lower(email) because the resolver compares case-insensitively; without that a
--- "Alice@Gmail.com" row could shadow "alice@gmail.com". Deliberately NOT normalized further —
+-- "Alice@Example.com" row could shadow "alice@example.com". Deliberately NOT normalized further —
 -- Gmail's dot/plus aliases are not general Google-identity rules, and rewriting them would map two
 -- distinct Workspace addresses onto one member.
 --
@@ -4537,14 +4535,14 @@ grant select, insert, update on user_integration_setting_keys to dibbler_app;
 commit;
 
 
--- ===== [core] 0114_drop_bigimagine_tables.sql =====
+-- ===== [core] 0114_drop_legacy_tables.sql =====
 
 -- Drop seven tables that do not belong to Dibbler.
 --
 -- `canon_facts`, `characters`, `locations`, `scenes`, `scene_presence`, `context_stack_presets` and
--- `context_stack_slots` are BigImagine's schema (canon memory, scene/character locations, prompt
--- context stacks). They were applied to this database by mistake: every one of BigImagine's own
--- migrations points at `dibbler-postgres`, so its DDL landed here instead of in `bigimagine`.
+-- `context_stack_slots` are legacy schema from another app (canon memory, scene/character locations,
+-- prompt context stacks). They were applied to this database by mistake: that app's migrations
+-- pointed at `dibbler-postgres`, so its DDL landed here instead of in its own database.
 --
 -- Nothing in Dibbler references them. No Dibbler table has a foreign key to any of them, and no
 -- Dibbler query names them — the migration replay that rebuilds Dibbler's schema from
@@ -4554,18 +4552,17 @@ commit;
 --   no view or function references  (checked: pg_views, pg_proc)
 --   no code reference               (checked: orchestrator/, plugins/, frontend/)
 --
--- What is being discarded: 0 rows in five of the seven. BigImagine's live database keeps its own
--- copies (it has 2 locations, 8 context_stack_presets, 86 context_stack_slots); the stray rows here
--- are a subset of work already done there. A data-only dump of all seven was taken before this
--- migration ran and can be replayed if anything turns out to be missing.
+-- What is being discarded: 0 rows in five of the seven. The originating app's live database keeps
+-- its own copies; the stray rows here were a subset. A data-only dump of all seven was taken
+-- before this migration ran and can be replayed if anything turns out to be missing.
 --
 -- Order matters only for the foreign keys among these tables themselves: children before parents,
 -- or let the CASCADE handle it. CASCADE is explicit here so this file cannot fail on an unexpected
 -- dependent object — but if it ever drops more than these seven, that is a signal someone added a
 -- real dependency and this migration must be revisited, not re-run.
 --
--- Dates from the BigImagine work (2026-08-05). Apply by hand on an existing volume:
---   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0114_drop_bigimagine_tables.sql
+-- Apply by hand on an existing volume:
+--   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0114_drop_legacy_tables.sql
 -- Or: db/migrate.sh apply
 
 begin;
@@ -6470,7 +6467,7 @@ update recipe_versions child
 
 -- ===== [core] 0156_checklist_timezone_default.sql =====
 
--- The checklist timezone column defaulted to 'Australia/Perth'.
+-- The checklist timezone column defaulted to a fixed regional zone.
 --
 -- That is a regional fact about one household, baked into the schema, and it leaks in every
 -- direction: a fresh install announces where its owner lives before anyone has configured
@@ -6481,7 +6478,7 @@ update recipe_versions child
 -- regional zone. The column default is the last place it survived.
 --
 -- Behaviour change, deliberately: a checklist inserted without an explicit timezone now means UTC
--- rather than Perth. Existing rows keep their stored value — DEFAULT only applies to inserts that
+-- rather than a regional zone. Existing rows keep their stored value — DEFAULT only applies to inserts that
 -- omit the column — so nothing already in the table changes meaning.
 --
 -- This needs a regenerated db/schema.sql in the same commit: the snapshot is `pg_dump --schema-only`,
@@ -6623,8 +6620,8 @@ values
 ('core', '0034_notifications_credentials_settings.sql', '2971b20cd0f28a0070b2e795f40449bc1616cf651980e66f27f5731dde120362', 0),
 ('core', '0035_agent_routine_dispatch.sql', '6afba28fa4421fa507188319ae8cffcc437e95fe70afd11af61ef3e1500b1fc9', 0),
 ('core', '0036_chat_sync_points.sql', 'd60a8cec38abc223baca413ba4217328beebc2ec9e9c4080f5c5ee8a360d2046', 0),
-('core', '0037_chat_chunks.sql', '6d5a41de97236676bf1d4d88ea566d281115848e23c603c92d9c4cf24f52e0aa', 0),
-('core', '0038_chat_memory_entries.sql', '336aced1826eb4e9757792b8514f22b6ecac73cd93f64477e86477ccdf9f9022', 0),
+('core', '0037_chat_chunks.sql', '6c471ad9d82179b51f62c1a5f26fd244cb9e4ff53df80deee9464b7542336dcc', 0),
+('core', '0038_chat_memory_entries.sql', '7e25e07e72e3ac50d0e9bed1ed07f2e6af278cb63428cb69d61449f8c67e2ac7', 0),
 ('core', '0039_household_memory.sql', '2d6497754daf17c93668bf9dbc22022ada0ed92969c96a7dfc684e7a5d0f6658', 0),
 ('core', '0040_chat_branching.sql', 'da37f1cfd17e98064ae1101a457ef1d5720b9a882b9eee1fc7f80a9aa6d72d06', 0),
 ('core', '0041_list_display_flags.sql', '045f59a4b7ee91f92f191caf5c2e1786b6c9b1d78624738f9c2ee76443a25e62', 0),
@@ -6635,7 +6632,7 @@ values
 ('core', '0046_chat_message_thumbnails.sql', '8280942b5eed100f9629d6e4fc84f1528bca19e270d61232862074375fd221e0', 0),
 ('core', '0047_chat_message_reasoning.sql', '3769eb1a7bfb80783372062cd40228130ab96ab9bcd539e8b0b245a666c34926', 0),
 ('core', '0048_chat_message_swipes.sql', 'cf15434df156a14483f36e173b41ef99ba05a8e4dc2c26f4064a514a3dfec41f', 0),
-('core', '0049_prompt_stacks.sql', '3d8557828ad38cf04236a190318f21672b6d4863583a68da6d0d5cead4d109d2', 0),
+('core', '0049_prompt_stacks.sql', '27c4170007db13636ec8e1a7ecd8586004b500fb0f876d86130faa49bed5df17', 0),
 ('core', '0059_gmail_oauth.sql', 'c312a09b94f950a9ee58bf3eafdb0a8b466efc47db76c537ec1c80710bd2c36a', 0),
 ('core', '0060_decision_models_email_classifier.sql', '45e5a5108403e5b28dc22f8830c2ef5dec367af252260a005940a21dcc1dec00', 0),
 ('core', '0065_opendesign_credential.sql', '3dfa7171112f51ea68d25540b0dd47dbfe79980fdd0f8fa3d225cc9d08ed4c9e', 0),
@@ -6646,9 +6643,9 @@ values
 ('core', '0070_vision_fallback_settings.sql', '5a0f12fbac3906ed0d012e4af8c581a424ce52a4d84031ddb3b72bbce6b25af0', 0),
 ('core', '0071_opencode_go_credential.sql', '09be0e2baa16453b8fe7dd0d363482520cb817a8670210f3d300f8bff26d338a', 0),
 ('core', '0074_user_credentials.sql', '4a496e46a269b64309d8f6000d68065d1fd262a2a347e3f4afbf9c0399a71d9a', 0),
-('core', '0075_connection_registry.sql', 'db32963dfc77ff7f8a73bda0823a522cd06e0cc85392962dbe14e7b937ae47ed', 0),
+('core', '0075_connection_registry.sql', 'de8aedbd7ecd0b622413db0fc486de3bc8a5bfdf2be379acd8793b6198a3cb63', 0),
 ('core', '0076_shopping_list.sql', '47efa7938aa0861c1d99e0101018a174fd9224719f85e792a11522816846881c', 0),
-('core', '0077_checklists.sql', 'f3217005758d840752e27c490c5ba3577d6ec6855eb37313e0921186eee0c224', 0),
+('core', '0077_checklists.sql', 'c14c536e18839aa5fb9ed90ad4731702db3750e363339a4fcedf0c6bd9f95977', 0),
 ('core', '0078_llm_usage_dimensions.sql', 'dccc19b348342f5d5fb5f74461bc8fdbd36d6fac78e42c2ec72ad54787d1c43b', 0),
 ('core', '0079_analysis.sql', 'a7d721622dbd1aac94084598dbde5be98b3feed23ac9196f110cb0c8d00060cb', 0),
 ('core', '0080_chat_turns.sql', 'f572cea534e77806f4502a36903ffa514790dfd20c73f198c2a21f4d6d55146e', 0),
@@ -6657,8 +6654,8 @@ values
 ('core', '0083_user_github_settings.sql', '652035de7dca84c310f688140eab9382e148b1c5204a2d4db1449b05beeade7f', 0),
 ('core', '0084_events_entities.sql', '7a47acdd46143bba249215b47c98a1a8963a09206251d3d19e2610a6329cb250', 0),
 ('core', '0085_user_admin.sql', '450d27ec0a2c017823f6d34ffd6c7a6c8fa457bb14a81b89d5c1b2ec6a5c5388', 0),
-('core', '0086_private_sections.sql', '5ad4eab7a65414b64c387db40526e6d2209152682e947f268383102a3b071a2b', 0),
-('core', '0097_user_admin_email.sql', 'dfcda702bc026ab53426b0d9f50a67abba7536a134935506cbecb6f1adec2860', 0),
+('core', '0086_private_sections.sql', '9fdea1e5be11c3d5c2e08853ee3d749fc92c3f968229ffc63e21739fcabc0320', 0),
+('core', '0097_user_admin_email.sql', 'dcd7e343a53327b2d3d950f21487102665cec300ad449a426385f216a4fc4e2c', 0),
 ('core', '0098_seed_first_admin.sh', '3cfc68a5013dae90026e286933416d2b36f1b0a7633ad644bf168d34c3e24c4a', 0),
 ('core', '0099_user_integrations.sql', '1737bba573cdca26a026f821aec4c6f1f8d0ab45a69d0a47850af91a4c1c56c6', 0),
 ('core', '0101_whatsapp_archive.sql', 'ea9581014915fd095ffb4fbc799837eb23740d6ba754771041ba3d11080e539c', 0),
@@ -6673,7 +6670,7 @@ values
 ('core', '0110_tool_calls.sql', 'a214eeea35965e63ebb632e3cc96a8ffe634a740fdfba61356475a2f18e4218e', 0),
 ('core', '0112_applied_migrations.sql', '7683438b265ab70af661a2cd5e3b70a3f58712f0f89394f7eb7b0b9ac99fc8aa', 0),
 ('core', '0113_key_registry.sql', '210719d8a4a7c7214a61e7849b1b2f1016837ac39f398d298c2a9a78854914f1', 0),
-('core', '0114_drop_bigimagine_tables.sql', '28d6e8cad8abe4d80c1b1127be29e935cedb00ebaa64952578c9d90051891e02', 0),
+('core', '0114_drop_legacy_tables.sql', '2a69d01ffd78dbc9aee14fdf989da1ec91bcb46bcaa8f75b6026e53ee95d8e20', 0),
 ('core', '0115_plugin_state.sql', '26d3ae7c22ba03bdc82ad81448117f0d99efcfd055fb3f658dd29c81d7827e70', 0),
 ('core', '0116_plugin_migrations.sql', 'bbf997cc0a73be38dc1e8abdad1175af33ea7bf3323cd39aac7c3a1b9cc0ecde', 0),
 ('core', '0117_plugin_data_version.sql', '055d5271b19bfa23a384f32b40aef7edbf1719cf4ce1901dd1dfb1f6078d5b3d', 0),
@@ -6698,7 +6695,7 @@ values
 ('core', '0153_recipe_versions.sql', 'd56b0b6cf16425ad45b035f696aa7d8af860d0da6b8ada7e357a958449b4c7b2', 0),
 ('core', '0154_recipe_fork_lineage.sql', 'ac7363c55906cbc64c54e20ca2b6ac37782f34d6468e3873176d87d192ee34ba', 0),
 ('core', '0155_backfill_version_parents.sql', '9e8c2af8fe6a8eff959c685cd6b8b08aeeef99c81699fe1f1feb255547210fd0', 0),
-('core', '0156_checklist_timezone_default.sql', 'd417a1fb7fc835c18f1576baf6648d2c9e79885ffac7479e64c803b8cd37f460', 0),
+('core', '0156_checklist_timezone_default.sql', 'dca7211b53d9fb63f05b216c4bcb1c4ba15f537f87d99ebfdaf3220513b28ceb', 0),
 ('core', '0157_rename_household_vocabulary.sql', '75a7f72c20a3313964ffb50bf836a049d767b196c795151b4ebe8391b4bafda6', 0),
 ('core', '0160_missing_table_metadata.sql', '774c18c7a3bb04994fe12240a8a29572fa4be344cc23eac31458281ecc84516b', 0),
 ('core', '9999_record_initdb_ledger.sh', '6e1e6cbbe64c756d3bc52c4415528fbdf009fb62827cbd87398a2658d2e03112', 0)

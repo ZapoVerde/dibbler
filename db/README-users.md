@@ -40,7 +40,7 @@ Only the Postgres superuser can do this — the `dibbler` door runs as `dibbler_
 grant on `users` (`db/migrations/0042_agent_role.sh`).
 
 ```sql
-insert into users (name, email) values ('Alex', 'alex@gmail.com') returning user_id;
+insert into users (name, email) values ('Alex', 'alex@example.com') returning user_id;
 ```
 
 `email` is optional: a member with no email simply cannot sign in through Cloudflare Access and

@@ -7,7 +7,7 @@
 -- Bounded via topic_key: distillChatMemory.ts is given the chat's current entries and asked to
 -- return the current set of ideas worth keeping, reusing an existing topic_key when it's a
 -- continuation of the same thread and coining a new one only for a genuinely new topic — same
--- "arc tag" idea Canonize's plot lorebook uses to avoid appending a fresh row for every update to
+-- "arc tag" idea plot lorebooks use to avoid appending a fresh row for every update to
 -- the same ongoing thread. The upsert on (chat_id, topic_key) is what makes that bounded: updating
 -- an existing topic replaces its row rather than piling on a new one.
 create table chat_memory_entries (

@@ -93,7 +93,7 @@ export async function trimToLiveWindow(
 }
 
 /** The recent_history marker's value: a labelled transcript, one turn per block. The current user
- *  turn is included, exactly as BigImagine's proven stack includes it — when the history marker is
+ *  turn is included, as in a typical ordered prompt stack — when the history marker is
  *  present the model receives this block instead of a separate message array.
  *
  *  A rendered transcript has no provider-native reasoning field, so a reply selected by the

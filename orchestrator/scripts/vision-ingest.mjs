@@ -63,7 +63,7 @@ if (!dryRun) {
     process.exit(1);
   }
   if (!timeZone) {
-    console.error('set DIBBLER_VISION_TIMEZONE (the workspace_timezone setting, e.g. Australia/Perth)');
+    console.error('set DIBBLER_VISION_TIMEZONE (the workspace_timezone setting, e.g. Asia/Singapore)');
     process.exit(1);
   }
 }

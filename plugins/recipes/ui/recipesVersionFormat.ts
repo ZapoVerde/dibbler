@@ -4,7 +4,7 @@
  * @architectural-role Pure Function — the dates and counts a version list shows, in the workspace's zone
  * @description
  * A version's date is a day in the workspace's timezone, not the browser's and not the server's. The
- * same rule `mealPlanViewFormat.ts` follows for the plan, and for the same reason: a member in Perth
+ * same rule `mealPlanViewFormat.ts` follows for the plan, and for the same reason: a member in Singapore
  * opening a version created at 23:30 UTC should see the day it happened, not tomorrow.
  *
  * `madeOn` is already a Y-M-D string from the tool (`to_char` server-side), so nothing here parses a

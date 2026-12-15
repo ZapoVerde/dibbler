@@ -580,8 +580,8 @@ assert(cronJobId && intervalJobId, 'the cron and interval jobs created above bot
   const monthly = nextCronOccurrence('0 8 1 * *', 'UTC', new Date('2026-11-25T00:00:00Z'));
   assert(monthly.toISOString() === '2026-12-01T08:00:00.000Z', 'a first-of-the-month expression finds the next month');
 
-  const businessHours = nextCronOccurrence('*/30 9-17 * * 1-5', 'Australia/Perth', new Date('2026-11-25T00:00:00Z'));
-  assert(businessHours.toISOString() === '2026-11-25T01:00:00.000Z', 'a half-hourly business-hours expression starts at 09:00 Perth (01:00 UTC)');
+  const businessHours = nextCronOccurrence('*/30 9-17 * * 1-5', 'Asia/Singapore', new Date('2026-11-25T00:00:00Z'));
+  assert(businessHours.toISOString() === '2026-11-25T01:00:00.000Z', 'a half-hourly business-hours expression starts at 09:00 Singapore (01:00 UTC)');
 
   // 2026-03-08 is the US spring-forward: 02:30 does not exist, so that day has no firing at all.
   const skipped = nextCronOccurrence('30 2 * * *', 'America/New_York', new Date('2026-03-07T12:00:00Z'));

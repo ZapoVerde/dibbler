@@ -784,7 +784,7 @@ function seedFake() {
 
   if (withEmail && withSeqta) {
     const personDetail = await db.withUserScope(USER_A, (session) =>
-      getEntityDetail(session, { userId: USER_A, entityId: ayaAlias.entity_id, timezone: 'Australia/Perth' }),
+      getEntityDetail(session, { userId: USER_A, entityId: ayaAlias.entity_id, timezone: 'Asia/Singapore' }),
     );
     assert(
       personDetail?.entity.kind === 'person' &&
@@ -798,7 +798,7 @@ function seedFake() {
 
   const org = woolworths[0];
   const orgDetail = await db.withUserScope(USER_A, (session) =>
-    getEntityDetail(session, { userId: USER_A, entityId: org.entity_id, timezone: 'Australia/Perth' }),
+    getEntityDetail(session, { userId: USER_A, entityId: org.entity_id, timezone: 'Asia/Singapore' }),
   );
   assert(
     orgDetail?.entity.kind === 'organisation' &&
@@ -1130,7 +1130,7 @@ for (const userId of users) {
         getEntityDetail(session, {
           userId,
           entityId: personRows[0].entity_id,
-          timezone: 'Australia/Perth',
+          timezone: 'Asia/Singapore',
         }),
       )
     : null;
@@ -1152,7 +1152,7 @@ for (const userId of users) {
         getEntityDetail(session, {
           userId,
           entityId: orgRows[0].entity_id,
-          timezone: 'Australia/Perth',
+          timezone: 'Asia/Singapore',
         }),
       )
     : null;

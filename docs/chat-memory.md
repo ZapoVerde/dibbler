@@ -3,14 +3,14 @@
 Long conversations in the Chat tab have the same problem any long-context chat has: every turn resends
 the entire history, cost and latency grow without bound, and the model's attention dilutes across
 messages that stopped being relevant hundreds of turns ago. This is Dibbler's answer — adapted from
-the pattern in [SillyTavern-Canonize](https://github.com/ZapoVerde/SillyTavern-Canonize), a rolling
-summarization/RAG extension for a different kind of chat app, reshaped around the two things Dibbler
-has that Canonize doesn't: a real relational store as the canonical record (`docs/principles.md`
+the pattern in an earlier chat extension's rolling
+summarization/RAG design for a different kind of chat app, reshaped around two things Dibbler
+has that it doesn't: a real relational store as the canonical record (`docs/principles.md`
 §1), and no roleplay "world" to model — an install's actual facts already live in `notes`,
 `documents`, `list_items`, `recipes`, and `calendar_events`.
 
-That difference is why this isn't a port of Canonize's lorebook system. Canonize needs a free-text
-"world model" (people/places/things entries) because SillyTavern has no database at all — the
+That difference is why this isn't a port of its lorebook system. That project needs a free-text
+"world model" (people/places/things entries) because the host chat app has no database at all — the
 lorebook *is* the only place world state can live. Dibbler already has that world state, in
 structured, queryable tables. What Dibbler was actually missing was narrower: a way to keep a long
 chat's own history out of the model's face without losing it, and a place to keep facts that are
@@ -44,7 +44,7 @@ the live window itself always is. Full-turn recall is different: pulling a speci
 exchange back into view is a real reach into the past, and per `docs/principles.md` §2 (the LLM
 reasons, nothing else does), that's a decision the model makes explicitly by calling a tool — not
 something silently injected on the server's own judgment about what's relevant. This is a deliberate
-departure from Canonize, which re-runs its full retrieval pipeline unprompted on every turn; Dibbler
+departure from that approach, which re-runs its full retrieval pipeline unprompted on every turn; Dibbler
 has no other precedent for silent context injection (`search_documents` and every other RAG-backed
 tool here are explicit, LLM-chosen calls), and this feature doesn't introduce one either.
 
@@ -89,12 +89,12 @@ chat, in one transaction:
    (`io/chatMemory/chunkChatTranscript.ts`, the chat-transcript analogue of
    `plugins/documents/src/chunkDocument.ts`).
 2. Each chunk gets a one/two-sentence AI summary (`io/chatMemory/classifyChatChunk.ts`) and is
-   embedded (single-lane — content only, unlike Canonize's content+summary two-lane retrieval; a
+   embedded (single-lane — content only, unlike a content+summary two-lane retrieval; a
    second lane is a real refinement but not one this scale needs yet).
 3. The chat's key-ideas digest is updated (`io/chatMemory/distillChatMemory.ts`): given the current
    digest and the new chunk summaries, the model returns only entries that are new or changed,
    reusing an existing `topic_key` for a continuing thread and coining a new one only for a
-   genuinely new idea — the same "arc tag" discipline Canonize's plot lorebook uses to stay append-
+   genuinely new idea — the same "arc tag" discipline plot lorebooks use to stay append-
    bounded instead of growing one row per sync forever.
 4. One new `chat_sync_points` row records the restore point; the chunks and updated digest entries
    are tied to it.
@@ -104,8 +104,8 @@ the next tick simply retries.
 
 ## Branching, and Why the Healing Problem Mostly Disappears
 
-Canonize needs a real branch/rollback detector (`core/healer.js`) because SillyTavern owns message
-deletion, not the extension — a swipe or rewind happens entirely outside Canonize's control, and it
+That approach needs a real branch/rollback detector (`core/healer.js`) because the host chat app owns message
+deletion, not the extension — a swipe or rewind happens entirely outside the extension's control, and it
 only finds out afterward by walking a hash-linked anchor chain looking for the deepest node that
 still matches the current chat file. Dibbler doesn't have that constraint: it owns every mutation to
 `chat_messages` itself. So branching here is designed as a relational operation instead of a
@@ -127,7 +127,7 @@ detect-and-repair one:
 
 One accepted imprecision: `chat_memory_entries` stores current content per `topic_key`, not a full
 version history, so a fork skips an entry entirely if it was last touched by a sync *after* the fork
-point, rather than reconstructing its pre-fork-point wording. Same simplicity trade Canonize itself
+point, rather than reconstructing its pre-fork-point wording. Same simplicity trade that extension itself
 makes with its own wholesale-snapshot restore (overwrite, don't diff) — worth revisiting only if it
 turns out to matter in practice.
 
@@ -148,13 +148,13 @@ originally guessed.
 
 ## Settings — Default + Bespoke
 
-Mirroring Canonize's own "Connections & Prompts" settings panel, the Settings tab's **Chat Memory**
+Mirroring a typical "Connections & Prompts" settings panel, the Settings tab's **Chat Memory**
 section exposes:
 
 - **Connection** — which configured LLM profile runs this pipeline's calls, independent of the
   household's main conversational connection (unset = the active one, same fallback a chat's own
   `params.profile` uses).
-- **Live window / sync-every** (turn pairs) — the same two timing knobs Canonize calls "live context
+- **Live window / sync-every** (turn pairs) — the same two timing knobs often called "live context
   buffer" and "pairs between updates."
 - **Three prompts** (chunk summary, key-ideas digest, long-term memory), each **default + bespoke**:
   every prompt ships a sensible built-in (`DEFAULT_CHAT_CHUNK_SUMMARY_PROMPT`,
@@ -176,9 +176,9 @@ next tick, no restart, same shape as `household_timezone`.
 | `chat_memory_entries` | per chat | the always-injected "key ideas" digest, bounded by topic_key upsert |
 | `household_memory` | per workspace member, cross-chat | populated once at explicit archive; outlives its source chat |
 
-## What's Different From Canonize, and Why
+## What's Different From Earlier Approaches, and Why
 
-| Canonize | Chat Memory | Why |
+| Earlier extension | Chat Memory | Why |
 |---|---|---|
 | General/Plot lorebook (free-text world model) | Nothing — existing `notes`/`documents`/`list_items` tables | The relational store is already the canonical world model (§1); a shadow prose copy would be a second, un-reconciled source of the same facts |
 | Silent RAG injection every turn | `recall_chat_history` is an explicit tool call | The LLM reasons, nothing else does (§2) |

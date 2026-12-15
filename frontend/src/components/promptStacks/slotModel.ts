@@ -215,7 +215,7 @@ export function setSlotGroupName(slots: DraftSlot[], index: number, name: string
 }
 
 /** Case-insensitive dedup for create/clone names. `base` is preserved when free; otherwise
- *  `base 2`, `base 3`, … (BI uses the same shape for clones). */
+ *  `base 2`, `base 3`, … (a common clone-naming convention). */
 export function uniqueStackName(base: string, existingNames: string[]): string {
   const taken = new Set(existingNames.map((name) => name.trim().toLowerCase()));
   const trimmed = base.trim();

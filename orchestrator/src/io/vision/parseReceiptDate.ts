@@ -5,13 +5,13 @@
  * @description
  * Turns the wall-clock string a receipt prints into an absolute instant. Receipts print local time
  * with no offset, so UTC-only parsing silently shifts every row by the workspace's offset — a
- * Fremantle ticket reading "09:41 AM" stored as 09:41Z instead of 01:41Z, 8 hours wrong. The zone
+ * ticket reading "09:41 AM" stored as 09:41Z instead of 01:41Z, 8 hours wrong. The zone
  * therefore has to be supplied by the caller (orchestrator_settings.workspace_timezone), never
  * assumed.
  *
  * Supported shapes, all of which appear in the receipts on hand:
- *   28OCT26 13:53            ALDI-style compact month
- *   28/02/24 09:41 AM        City of Fremantle parking
+ *   28OCT26 13:53            compact month name
+ *   28/02/24 09:41 AM        day-first date with time
  *   28/10/26                 date only, becomes local midnight
  *   2026-10-28T13:53:00Z     already absolute, parsed as-is
  *

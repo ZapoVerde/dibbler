@@ -101,8 +101,8 @@ cannot fabricate messages into its own archive. Batch limit 200. Shape:
 {
   "messages": [{
     "wa_message_id": "wamid...",
-    "chat": { "wa_chat_id": "614...@s.whatsapp.net", "kind": "dm", "title": "Sarah" },
-    "sender_jid": "614...@s.whatsapp.net",
+    "chat": { "wa_chat_id": "1555...@s.whatsapp.net", "kind": "dm", "title": "Sarah" },
+    "sender_jid": "1555...@s.whatsapp.net",
     "sender_name": "Sarah",
     "from_me": false,
     "sent_at": "2026-10-20T09:00:00.000Z",

@@ -107,7 +107,7 @@ export function createAccessIdentityResolver(
         const rawEmail = typeof payload.email === 'string' ? payload.email : undefined;
         if (!rawEmail) return undefined;
         // Access returns the identity as Google presents it; compare case-insensitively so a
-        // "Alice@Gmail.com" token still matches the row (and the unique index) stored lowercased.
+        // "Alice@Example.com" token still matches the row (and the unique index) stored lowercased.
         const email = rawEmail.toLowerCase();
 
         // Env first: no database round trip, and the only path that still works if the members

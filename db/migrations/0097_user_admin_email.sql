@@ -28,7 +28,7 @@
 -- DIBBLER_ACCESS_EMAILS).
 --
 -- Unique on lower(email) because the resolver compares case-insensitively; without that a
--- "Alice@Gmail.com" row could shadow "alice@gmail.com". Deliberately NOT normalized further —
+-- "Alice@Example.com" row could shadow "alice@example.com". Deliberately NOT normalized further —
 -- Gmail's dot/plus aliases are not general Google-identity rules, and rewriting them would map two
 -- distinct Workspace addresses onto one member.
 --

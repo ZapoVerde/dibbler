@@ -9,7 +9,7 @@
  * without re-reading the full excerpt.
  *
  * DEFAULT_CHAT_CHUNK_SUMMARY_PROMPT is exported so the Settings tab's "default + bespoke" chat-
- * memory panel (docs/chat-memory.md, mirroring SillyTavern-Canonize's own "Connections & Prompts"
+ * memory panel (docs/chat-memory.md, mirroring a typical "Connections & Prompts"
  * section) can show it as a placeholder/reset target; io/orchestratorSettings.ts's
  * chat_memory_chunk_summary_prompt overrides it when set to a non-empty value.
  *

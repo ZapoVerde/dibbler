@@ -6,7 +6,7 @@
  * Three places need to turn a wall-clock date in a named zone into an absolute instant, and before
  * this they each did it differently: `io/vision/parseReceiptDate.ts` has an internal copy it uses
  * while converging a date, the School package hardcoded `+08:00` because its school happens to be in
- * Perth (no DST, so the shortcut held), and `util/nextOccurrence.ts` inlines a variant of the same
+ * a zone without DST (so the shortcut held), and `util/nextOccurrence.ts` inlines a variant of the same
  * guess-and-correct loop.
  *
  * The hardcoded offset is the one worth removing. It is correct exactly until the subject of the

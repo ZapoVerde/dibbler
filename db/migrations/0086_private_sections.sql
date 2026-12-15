@@ -4,9 +4,8 @@
 -- and Goals workspace can hide them from everyone except a flagged account (users.is_admin, 0085)
 -- and, on a wide screen, ask for a password before revealing them. This key stores that password.
 --
--- Same posture as BigImagine's screen-lock password (db/migrations/0050_screen_lock_settings.sql
--- there, ScreenLockOverlay.tsx): it is a privacy shield for an unattended/shared screen, not a
--- capability. Possessing it grants nothing the household API key / Access identity has not already
+-- Same posture as a typical screen-lock password: it is a privacy shield for an unattended/shared
+-- screen, not a capability. Possessing it grants nothing the household API key / Access identity has not already
 -- granted — the quotes table is already RLS-scoped to its owner, so no other member can read these
 -- rows through the API either way. It is therefore plaintext and read back in full, not a write-only
 -- secret (docs/principles.md §12). Empty (the default) means "ask for no password"; the flag

@@ -5,7 +5,7 @@
  * @description
  * The chat-lane analogue of plugins/documents/src/chunkDocument.ts, but grouped by a fixed number
  * of turn-pairs rather than heading structure — a chat transcript has no headings to split on.
- * MESSAGES_PER_CHUNK (4 = 2 user/assistant pairs) mirrors Canonize's own default chunk size (2
+ * MESSAGES_PER_CHUNK (4 = 2 user/assistant pairs) mirrors a typical default chunk size (2
  * turn-pairs); kept a plain constant, not a setting, for the same reason chunkDocument.ts's
  * CHUNK_CHAR_CAP is one — nothing yet needs it to vary.
  *

@@ -7,9 +7,9 @@
 // This does NOT touch OpenRouter or Postgres; it proves the wiring so the only thing left to prove
 // against the real world is that Gemini's readings behave as measured.
 //
-// The stubbed readings are the ACTUAL payloads observed from google/gemini-4-argon on the ALDI
-// receipt and the City of Fremantle parking ticket, trimmed to a few lines each — including the
-// real failure, where the model's lines sum 1.91 short of the printed total. That case is asserted
+// The stubbed readings are representative payloads for a grocery receipt and a parking ticket,
+// trimmed to a few lines each — including a mismatch where the model's lines sum 1.91 short of
+// the printed total. That case is asserted
 // to come back 'flagged', because that's the entire point of this module.
 
 import { randomBytes } from 'node:crypto';
@@ -37,11 +37,11 @@ function assert(cond, message) {
 const aldiReading = {
   image_type: 'receipt',
   primary_content: 'text',
-  description: 'A long ALDI receipt photographed across a blue insulated bag.',
+  description: 'A long grocery receipt photographed across a blue insulated bag.',
   description_detailed: null,
   transcription: null,
   receipt: {
-    merchant: 'ALDI STORES A LIMITED PARTNERSHIP Innaloo',
+    merchant: 'SAMPLE GROCERY STORE',
     date_time: '28OCT26 13:53',
     category: 'grocery',
     printed_subtotal: 299.59,
@@ -63,11 +63,11 @@ const aldiReading = {
 const parkingReading = {
   image_type: 'receipt',
   primary_content: 'text',
-  description: 'A hand holding a City of Fremantle parking ticket.',
+  description: 'A hand holding a City of Example parking ticket.',
   description_detailed: null,
   transcription: null,
   receipt: {
-    merchant: 'CITY OF FREMANTLE',
+    merchant: 'CITY OF EXAMPLE',
     date_time: '28/02/24 09:41 AM',
     category: 'parking',
     printed_subtotal: null,
@@ -75,7 +75,7 @@ const parkingReading = {
     tax_summary: 'GST included',
     uncertain_fields: [],
     line_items: [
-      { code: null, line_text: 'Henry 3 FEE PAID $ 11.70 CREDIT', description: 'Parking fee at Henry 3', pack_qty: 1, size_value: null, size_unit: 'each', amount: 11.7, tax_code: null },
+      { code: null, line_text: 'Sample St FEE PAID $ 11.70 CREDIT', description: 'Parking fee at Sample St', pack_qty: 1, size_value: null, size_unit: 'each', amount: 11.7, tax_code: null },
     ],
   },
 };
@@ -166,21 +166,21 @@ function turnFrom(reading) {
 
 // --- date parsing: local wall-clock -> absolute instant ----------------------
 {
-  // The parking ticket prints 09:41 AM in Fremantle. Stored as though UTC it would be 8h wrong.
+  // The parking ticket prints 09:41 AM locally. Stored as though UTC it would be 8h wrong.
   assert(
-    parseReceiptDate('28/02/24 09:41 AM', 'Australia/Perth') === '2024-02-28T01:41:00.000Z',
-    'date: 28/02/24 09:41 AM Perth -> 01:41Z, not 09:41Z',
+    parseReceiptDate('28/02/24 09:41 AM', 'Asia/Singapore') === '2024-02-28T01:41:00.000Z',
+    'date: 28/02/24 09:41 AM Singapore -> 01:41Z, not 09:41Z',
   );
   assert(
-    parseReceiptDate('28OCT26 13:53', 'Australia/Perth') === '2026-10-28T05:53:00.000Z',
-    'date: ALDI compact-month form 28OCT26 13:53 -> 05:53Z',
+    parseReceiptDate('28OCT26 13:53', 'Asia/Singapore') === '2026-10-28T05:53:00.000Z',
+    'date: compact-month form 28OCT26 13:53 -> 05:53Z',
   );
   assert(
-    parseReceiptDate('2026-10-28T13:53:00Z', 'Australia/Perth') === '2026-10-28T13:53:00.000Z',
+    parseReceiptDate('2026-10-28T13:53:00Z', 'Asia/Singapore') === '2026-10-28T13:53:00.000Z',
     'date: an absolute timestamp keeps its own offset',
   );
-  assert(parseReceiptDate('31/02/24', 'Australia/Perth') === null, 'date: an impossible date returns null rather than rolling into March');
-  assert(parseReceiptDate(null, 'Australia/Perth') === null, 'date: null stays null');
+  assert(parseReceiptDate('31/02/24', 'Asia/Singapore') === null, 'date: an impossible date returns null rather than rolling into March');
+  assert(parseReceiptDate(null, 'Asia/Singapore') === null, 'date: null stays null');
   // Zone handling must follow DST, not a fixed offset.
   assert(
     parseReceiptDate('15/01/26 12:00', 'Australia/Sydney') === '2026-01-15T01:00:00.000Z',
@@ -215,11 +215,11 @@ function turnFrom(reading) {
   };
   const llm = createStubLlmProvider([turnFrom(aldiReading)]);
   const result = await ingestImage(
-    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Australia/Perth' },
+    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Asia/Singapore' },
     { image: { mimeType: 'image/jpeg', base64: Buffer.from('aldi-bytes').toString('base64') } },
   );
 
-  assert(result.status === 'flagged', 'ingest: the ALDI receipt is stored flagged');
+  assert(result.status === 'flagged', 'ingest: the grocery receipt is stored flagged');
   assert(result.lineCount === 6, 'ingest: stores every line');
   assert(pool.images.length === 1, 'ingest: writes exactly one image row');
   assert(pool.lines.length === 6, 'ingest: writes one line row per item');
@@ -262,7 +262,7 @@ function turnFrom(reading) {
   let threw = false;
   try {
     await ingestImage(
-      { reader: plainReader(failing), session, userId: 'user-1', timeZone: 'Australia/Perth' },
+      { reader: plainReader(failing), session, userId: 'user-1', timeZone: 'Asia/Singapore' },
       { image: { mimeType: 'image/jpeg', base64: Buffer.from('unreadable-bytes').toString('base64') } },
     );
   } catch {
@@ -282,13 +282,13 @@ function turnFrom(reading) {
   };
   const llm = createStubLlmProvider([turnFrom(parkingReading)]);
   const result = await ingestImage(
-    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Australia/Perth' },
+    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Asia/Singapore' },
     { image: { mimeType: 'image/jpeg', base64: Buffer.from('ticket-bytes').toString('base64') } },
   );
   assert(result.status === 'ok', 'ingest: parking ticket balances exactly');
   assert(
     pool.images[0].purchased_at === '2024-02-28T01:41:00.000Z',
-    `ingest: stores the Perth instant, not the UTC-looking one (${pool.images[0].purchased_at})`,
+    `ingest: stores the Singapore instant, not the UTC-looking one (${pool.images[0].purchased_at})`,
   );
   assert(pool.images[0].doc_type === 'invoice', 'ingest: parking is doc_type invoice');
   assert(pool.images[0].merchant_category === 'parking', 'ingest: parking category is preserved');
@@ -303,7 +303,7 @@ function turnFrom(reading) {
   };
   const llm = createStubLlmProvider([turnFrom(sceneReading)]);
   const result = await ingestImage(
-    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Australia/Perth' },
+    { reader: plainReader(llm), session, userId: 'user-1', timeZone: 'Asia/Singapore' },
     { image: { mimeType: 'image/jpeg', base64: Buffer.from('box-bytes').toString('base64') } },
   );
   assert(result.lineCount === 0, 'ingest: a scene produces no line items');

@@ -73,10 +73,10 @@
  * chat_memory_profile/chat_memory_live_window_pairs/chat_memory_sync_every_pairs/
  * chat_memory_chunk_summary_prompt/chat_memory_distill_prompt/chat_memory_memory_prompt
  * (docs/chat-memory.md, orchestrator/src/orchestrator/chatMemorySync.ts) are read live on every
- * sync tick, same no-restart shape as workspace_timezone — mirrors SillyTavern-Canonize's own
+ * sync tick, same no-restart shape as workspace_timezone — mirrors the usual
  * "Connections & Prompts" settings panel: an install connection override for the sync pipeline's
  * classification calls (unset = the active connection, same fallback a chat's own params.profile
- * uses), two timing knobs in turn-pairs (Canonize's own unit), and a "default + bespoke" override
+ * uses), two timing knobs in turn-pairs, and a "default + bespoke" override
  * per prompt — unset or empty means "use the built-in default" (each io/chatMemory/*.ts module
  * exports its own DEFAULT_* constant), a non-empty value overrides it entirely. There is no
  * separate "reset" operation: writing '' is how Settings clears an override back to the default.
@@ -101,10 +101,10 @@ import type { PostgresClient } from './postgres.js';
  *
  * UTC is a deliberate non-guess, not a default guess at where an install is. It is the only value
  * that keeps a date well-defined without pretending to know something we do not, and it is wrong in
- * a *visible* way: a person in Perth who has never opened Settings sees times eight hours out and
+ * a *visible* way: a person outside UTC who has never opened Settings sees times shifted and
  * goes and sets the zone. A hardcoded regional default fails silently in the other direction — it
- * looks right to whoever lives there and is wrong for everyone else, which is how `Australia/Perth`
- * came to be scattered across nine files as if it were a fact about the software.
+ * looks right to whoever lives there and is wrong for everyone else, which is how one regional
+ * zone came to be scattered across nine files as if it were a fact about the software.
  *
  * This is exported so a package that needs the same fallback imports it instead of spelling a zone
  * of its own. A package whose *own subject* has a timezone (the school a portal belongs to) does not

@@ -5,7 +5,7 @@
  * @description
  * Shapes for the image-generation family: the supported providers, the redacted row an admin
  * surface reads, the create/patch inputs, and the store boundary. A connection's purpose scopes
- * which single row is active, mirroring BigImagine's per-purpose default pointer.
+ * which single row is active, mirroring a per-purpose default pointer.
  *
  * @api-declaration
  * ImageConnectionKind, ImageConnectionPurpose, ImageConnectionRow, ImageConnectionInit,

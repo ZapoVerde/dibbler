@@ -2,7 +2,7 @@
 -- order for a chat turn. Apply by hand against an existing database:
 --   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0049_prompt_stacks.sql
 --
--- This is the Dibbler adaptation of the proven BigImagine Prompt Stack: slots are ordered once by
+-- This is the Dibbler adaptation of a proven Prompt Stack design: slots are ordered once by
 -- the user and never reordered at runtime. A marker slot pulls one known context source (date,
 -- system, household memory, chat memory, recent history); a custom slot is literal text. The
 -- assembler is a pure function (orchestrator/src/util/assemblePromptStack.ts), so it never reads
@@ -13,7 +13,7 @@
 -- array in and out, same "whole small object at a time" shape prompt_presets already uses.
 --
 -- Built-ins are owned by a fixed system user so the read-side RLS policy can expose them to every
--- user while no real user can edit or delete them. This mirrors BigImagine's own builtin shape.
+-- user while no real user can edit or delete them. This follows the usual builtin pattern.
 
 create table if not exists prompt_stacks (
   stack_id   uuid primary key default gen_random_uuid(),
@@ -30,8 +30,8 @@ create table if not exists prompt_stack_slots (
   stack_id       uuid not null references prompt_stacks(stack_id) on delete cascade,
   position       integer not null,
   slot_type      text not null check (slot_type in ('marker', 'custom')),
-  -- Required for a marker slot; null for a custom slot. An open text vocabulary (like BigImagine's
-  -- context_stack_slots) so adding a marker is additive, not a migration.
+  -- Required for a marker slot; null for a custom slot. An open text vocabulary so adding a marker
+  -- is additive, not a migration.
   marker_key     text,
   enabled        boolean not null default true,
   label          text,
@@ -88,7 +88,7 @@ alter table chat_sessions
   add column if not exists prompt_stack_id uuid references prompt_stacks(stack_id) on delete set null;
 
 -- The user's chosen default for new chats. Lives on users rather than as an is_default flag on
--- prompt_stacks for the same reason BigImagine's default_context_stack_preset_id does: a builtin
+-- prompt_stacks: a builtin
 -- row is shared, so flagging it would make one user's default every user's default. on delete set
 -- null clears a default silently when its stack is deleted.
 alter table users

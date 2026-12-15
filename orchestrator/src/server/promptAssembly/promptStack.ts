@@ -11,7 +11,7 @@
  *
  * recent_history is rendered from the same live-window-trimmed messages the no-stack fallback
  * would have sent as native messages. When that marker renders, the returned messagesForLlm is
- * empty — the conversation is already in the ordered context block, exactly as BigImagine's proven
+ * empty — the conversation is already in the ordered context block, as in a typical
  * path does it. If any message carries images, the history marker is skipped and the messages are
  * passed through instead: a text transcript must never silently drop an image the user attached.
  * A reply's reasoning joins that transcript under the resolved connection's ReasoningHistory policy

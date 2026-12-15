@@ -61,7 +61,7 @@ export function AddMemberForm({
           type="email"
           value={newEmail}
           onChange={(e) => setNewEmail(e.target.value)}
-          placeholder="alex@gmail.com"
+          placeholder="alex@example.com"
         />
       </label>
       <br />

@@ -18,7 +18,7 @@
  * The range bounds are resolved to absolute instants in that same zone
  * (resolveScheduleRangeBounds below), never left as bare `$n::date` casts. A `::date` cast resolves
  * against the *session's* TimeZone, which for this pool is UTC — so
- * `start_date = end_date = '2026-11-04'` used to mean 08:00 Nov 4 → 08:00 Nov 5 for a Perth
+ * `start_date = end_date = '2026-11-04'` used to mean 08:00 Nov 4 → 08:00 Nov 5 for a Singapore
  * household: tomorrow morning's events leaked into today, and today's pre-8am events vanished
  * (they sit before the window start). Two days of the week view were smeared by the workspace's
  * UTC offset in both directions.

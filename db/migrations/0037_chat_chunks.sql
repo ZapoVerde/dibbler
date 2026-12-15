@@ -3,7 +3,7 @@
 -- content is the raw transcript slice (chunkChatTranscript.ts's turn-pair grouping); summary is a
 -- one/two-sentence AI-generated gist of that slice (classifyChatChunk.ts), embedded and stored
 -- alongside it so recall_chat_history can show a quick gist without re-fetching the full excerpt.
--- Only content is embedded, not summary — a second embedding lane (Canonize's "content + header"
+-- Only content is embedded, not summary — a second embedding lane (a "content + header"
 -- two-lane retrieval) is a real refinement but not something to build speculatively; single-lane
 -- content search already works for search_documents at the same household scale.
 --

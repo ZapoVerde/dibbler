@@ -336,8 +336,8 @@ services:
       RCLONE_CONFIG_BACKUP_ACCESS_KEY_ID: ${DIBBLER_BACKUP_S3_ACCESS_KEY_ID:-}
       RCLONE_CONFIG_BACKUP_SECRET_ACCESS_KEY: ${DIBBLER_BACKUP_S3_SECRET_ACCESS_KEY:-}
       RCLONE_CONFIG_BACKUP_ACL: private
-      # Object-key prefix under the shared backup bucket (backup.sh reads it; bigimagine's own
-      # backup service sets "bigimagine" — the two stacks share the bucket, never the prefix).
+      # Object-key prefix under the shared backup bucket (backup.sh reads it; each stack sharing
+      # the bucket sets its own prefix so their objects never collide).
       BACKUP_OBJECT_PREFIX: dibbler
     volumes:
       - dibbler-documents:/documents:ro

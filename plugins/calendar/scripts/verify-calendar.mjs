@@ -820,7 +820,7 @@ END:VCALENDAR
   // of UTC, which is the bug this default exists to avoid. ---
   {
     const tzCalls = [];
-    const spySettings = { async get(key) { tzCalls.push(key); return 'Australia/Perth'; } };
+    const spySettings = { async get(key) { tzCalls.push(key); return 'Asia/Singapore'; } };
     const tzTools = await registerTools({ settings: spySettings, secrets: createFakeCredentialsStore(), userIntegrations: createFakeUserIntegrations(undefined) });
     const tzGetTool = tzTools.find((t) => t.definition.name === 'get_calendar_schedule');
     await withUser((ctx) => tzGetTool.handler({}, ctx));
@@ -829,18 +829,18 @@ END:VCALENDAR
 
   // --- the range bounds, not just the default date, resolve in household time ---
   // The live bug: `start_date = end_date = 2026-11-04` used to mean 08:00 Nov 4 → 08:00 Nov 5 for
-  // a Perth household, because `$n::date` casts against the session's TimeZone (UTC). That leaked
+  // a Singapore household, because `$n::date` casts against the session's TimeZone (UTC). That leaked
   // tomorrow's early-morning events into "today" and hid today's pre-8am ones. Both directions are
   // asserted here, plus the all-day case, which must NOT shift (its instant is a date marker at
   // UTC midnight, not a moment in the household's day).
   {
-    const perth = { async get() { return 'Australia/Perth'; } };
-    const perthTools = await registerTools({ settings: perth, secrets: createFakeCredentialsStore(), userIntegrations: createFakeUserIntegrations(undefined) });
-    const perthGet = perthTools.find((t) => t.definition.name === 'get_calendar_schedule');
+    const singapore = { async get() { return 'Asia/Singapore'; } };
+    const singaporeTools = await registerTools({ settings: singapore, secrets: createFakeCredentialsStore(), userIntegrations: createFakeUserIntegrations(undefined) });
+    const singaporeGet = singaporeTools.find((t) => t.definition.name === 'get_calendar_schedule');
 
-    // The bound arithmetic itself, asserted directly. Perth is UTC+8 year-round, so a local
+    // The bound arithmetic itself, asserted directly. Singapore is UTC+8 year-round, so a local
     // midnight is 16:00Z the previous day — the exact 8-hour skew the old `::date` cast produced.
-    const bounds = resolveScheduleRangeBounds('2026-11-04', '2026-11-04', 'Australia/Perth');
+    const bounds = resolveScheduleRangeBounds('2026-11-04', '2026-11-04', 'Asia/Singapore');
     assert(bounds.timedStart === '2026-11-03T16:00:00.000Z', 'the range start is local midnight of the first day, not UTC midnight');
     assert(bounds.timedEnd === '2026-11-04T16:00:00.000Z', 'the range ends at local midnight after the last day (end_date is inclusive)');
     assert(bounds.allDayStart === '2026-11-04T00:00:00.000Z' && bounds.allDayEnd === '2026-11-05T00:00:00.000Z', 'all-day bounds stay anchored to UTC dates so a banner does not shift a day');
@@ -872,13 +872,13 @@ END:VCALENDAR
         updated_at: new Date().toISOString(),
       });
 
-    seed({ title: 'Wed evening', start: '2026-11-04T09:30:00.000Z', end: '2026-11-04T11:00:00.000Z' }); // Wed 17:30 Perth
-    seed({ title: 'Thu small hours', start: '2026-11-04T23:00:00.000Z', end: '2026-11-05T00:00:00.000Z' }); // Thu 07:00 Perth
+    seed({ title: 'Wed evening', start: '2026-11-04T09:30:00.000Z', end: '2026-11-04T11:00:00.000Z' }); // Wed 17:30 Singapore
+    seed({ title: 'Thu small hours', start: '2026-11-04T23:00:00.000Z', end: '2026-11-05T00:00:00.000Z' }); // Thu 07:00 Singapore
     seed({ title: 'Wed all day', start: '2026-11-04T00:00:00.000Z', end: '2026-11-05T00:00:00.000Z', allDay: true });
     seed({ title: 'Tue all day', start: '2026-11-03T00:00:00.000Z', end: '2026-11-04T00:00:00.000Z', allDay: true });
 
     const wed = await scopedDb.withUserScope(USER_ID, (session) =>
-      perthGet.handler({ start_date: '2026-11-04', end_date: '2026-11-04' }, { userId: USER_ID, db: session }),
+      singaporeGet.handler({ start_date: '2026-11-04', end_date: '2026-11-04' }, { userId: USER_ID, db: session }),
     );
     const wedTitles = wed.map((e) => e.title);
     assert(wedTitles.includes('Wed evening'), 'a household-local evening event is inside its own day, not cut off by the UTC bound');
@@ -887,7 +887,7 @@ END:VCALENDAR
 
     // The same event must appear on the day it actually belongs to.
     const thu = await scopedDb.withUserScope(USER_ID, (session) =>
-      perthGet.handler({ start_date: '2026-11-05', end_date: '2026-11-05' }, { userId: USER_ID, db: session }),
+      singaporeGet.handler({ start_date: '2026-11-05', end_date: '2026-11-05' }, { userId: USER_ID, db: session }),
     );
     assert(thu.map((e) => e.title).includes('Thu small hours'), 'a 07:00 household-local event appears on its own day');
   }

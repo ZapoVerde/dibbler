@@ -134,7 +134,7 @@ export async function setNotificationSettings(store: OrchestratorSettingsStore, 
 
 // --- Private sections (Habits and Goals' Urge + Quotes) ---
 // The privacy prompt in front of the two reflection sections on a shared screen, ported from
-// BigImagine's screen-lock overlay. Not a secret by §12's own test: quote rows are already RLS-scoped
+// a typical screen-lock overlay. Not a secret by §12's own test: quote rows are already RLS-scoped
 // to their owner, so the password protects nothing the shared key/Access identity has not already
 // granted — it only stops a glance at an unattended screen. It is plaintext, read back in full, and
 // displayed in Settings, exactly like the screen-lock password it is modelled on.
@@ -167,7 +167,7 @@ export async function setPrivateSectionsSettings(
 }
 
 // --- Chat memory settings (docs/chat-memory.md) ---
-// Mirrors SillyTavern-Canonize's own "Connections & Prompts" settings panel: a connection override
+// Mirrors a typical "Connections & Prompts" settings panel: a connection override
 // for the rolling-sync pipeline's classification calls (unset = the workspace's active connection,
 // same fallback shape as a chat's own params.profile), two timing knobs in turn-pairs, and a
 // "default + bespoke" override per prompt. Read live on every sync tick

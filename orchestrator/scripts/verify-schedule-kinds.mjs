@@ -84,8 +84,8 @@ function assertThrows(fn, pattern, message) {
   const monthly = nextCronOccurrence('0 8 1 * *', 'UTC', new Date('2026-11-25T00:00:00Z'));
   assert(monthly.toISOString() === '2026-12-01T08:00:00.000Z', 'first-of-month from mid-November lands 1 December');
 
-  const business = nextCronOccurrence('*/30 9-17 * * 1-5', 'Australia/Perth', new Date('2026-11-25T00:00:00Z'));
-  assert(business.toISOString() === '2026-11-25T01:00:00.000Z', '09:00 Perth is 01:00 UTC (UTC+8, no DST)');
+  const business = nextCronOccurrence('*/30 9-17 * * 1-5', 'Asia/Singapore', new Date('2026-11-25T00:00:00Z'));
+  assert(business.toISOString() === '2026-11-25T01:00:00.000Z', '09:00 Singapore is 01:00 UTC (UTC+8, no DST)');
 
   const sameDay = nextCronOccurrence('0 9 * * *', 'UTC', new Date('2026-11-25T08:59:30Z'));
   assert(sameDay.toISOString() === '2026-11-25T09:00:00.000Z', 'a slot 30 seconds away is found');

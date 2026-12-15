@@ -1,5 +1,4 @@
--- Admin-managed connection registry (ported from BigImagine's llm_connections /
--- image_connections shape).
+-- Admin-managed connection registry (llm_connections / image_connections shape).
 --
 -- Why this replaces the env-defined DIBBLER_LLM_PROFILES map: a named connection is runtime
 -- config that changes far more often than the rest of the deployment (docs/principles.md §13),
@@ -14,7 +13,7 @@
 -- is_active is the single chat default. It is enforced by a partial unique index rather than
 -- trusting application code to keep the "exactly one" invariant. Image connections use the same
 -- shape scoped per purpose, so a household can default background, portrait, and background-removal
--- renders independently (BigImagine's image_connections_one_active_per_purpose).
+-- renders independently (the image_connections_one_active_per_purpose index).
 --
 -- Applied by hand, same as every post-initdb migration:
 --   docker exec -i dibbler-postgres psql -U dibbler_admin -d dibbler < db/migrations/0075_connection_registry.sql

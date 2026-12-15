@@ -32,7 +32,7 @@ create table checklists (
 
   -- The zone the schedule's weekdays and clock are interpreted in. A household usually has one
   -- value (household_timezone), copied here so a checklist keeps meaning if that setting changes.
-  timezone     text not null default 'Australia/Perth',
+  timezone     text not null default 'UTC',
 
   -- Paused checklists keep their row and history but never appear on the brief.
   active       boolean not null default true,

@@ -22,8 +22,8 @@ You need: the `age` private key, and a fresh host with Docker + this repo checke
 
 1. **Fetch and decrypt the bundle** (pick the object you want from the bucket — object keys are
    `<BACKUP_OBJECT_PREFIX>/<UTC timestamp>.tar.age`, where the prefix is the stack's own
-   `BACKUP_OBJECT_PREFIX` (`dibbler` here; `bigimagine` for that stack — the two share the bucket
-   and are kept apart only by the prefix, never by a shared key space):
+   `BACKUP_OBJECT_PREFIX` (each stack sharing a bucket sets its own prefix so their objects
+   stay apart, never sharing a key space):
    ```
    age -d -i /path/to/backup-key.txt dibbler-<timestamp>.tar.age | tar -xf -
    ```

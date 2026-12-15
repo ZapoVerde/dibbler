@@ -1163,7 +1163,7 @@ Listed so they are decisions rather than surprises.
     `plugins-ext/seqta/src/io/schoolConfig.ts` from `DIBBLER_SEQTA_*`, `DIBBLER_SCHOOL_*`. Changing one
     is a redeploy, the same category as `DIBBLER_PG_HOST` — not an install preference.
   - **`household_timezone` stays the deployment's**, in the database. Nine modules used
-    `Australia/Perth` as its fallback; they use `DEFAULT_HOUSEHOLD_TIMEZONE` (`UTC`) from
+    a fixed regional zone as its fallback; they use `DEFAULT_HOUSEHOLD_TIMEZONE` (`UTC`) from
     `io/orchestratorSettings.ts` instead, and `verify-timezone-defaults.mjs` fails if a regional zone
     is reintroduced as a fallback outside the one adapter file. A regional default is the worst kind:
     right for the person who wrote it, silently wrong for everyone else.
@@ -1172,7 +1172,7 @@ Listed so they are decisions rather than surprises.
     filter, which Postgres anchors at the **session** zone. Measured on the live mirror: 10 rows for a
     day that had 12 events on it. The range is now a range of school days, both bounds anchored
     through the school's zone (`verify-school-calendar-range.mjs`).
-  - The UI formatted every date in a hardcoded `Australia/Perth`. It now formats in the zone the
+  - The UI formatted every date in a hardcoded regional zone. It now formats in the zone the
     payload reports, because the dates were published in the school's zone and the viewer may be
     anywhere.
 

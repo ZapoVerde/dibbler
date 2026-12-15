@@ -7,7 +7,7 @@
  * db/migrations/0038_chat_memory_entries.sql). Given the chat's current entries and the newly
  * archived chunk summaries, the model returns only the entries that are new or need updating —
  * anything it doesn't mention is left exactly as stored (never silently deleted, matching
- * Canonize's plot-lorebook curator). Reusing an existing topic_key is how an ongoing thread stays
+ * a typical plot-lorebook curator). Reusing an existing topic_key is how an ongoing thread stays
  * one row instead of accumulating a new one every sync; a new topic_key is coined only for a
  * genuinely new idea. runChatSync.ts upserts the returned entries on (chat_id, topic_key).
  *

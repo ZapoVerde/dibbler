@@ -10,7 +10,7 @@
  * chat_sync_points/chat_chunks/chat_memory_entries rows whose sync point falls at-or-before the
  * fork point come along too, so the new branch never inherits a "key idea" digest describing
  * something that happened after the point it branched from. (One known imprecision, accepted for
- * simplicity, same spirit as Canonize's own wholesale-snapshot-restore: chat_memory_entries stores
+ * simplicity, same spirit as a wholesale-snapshot-restore: chat_memory_entries stores
  * current content per topic_key, not a full version history, so an entry last touched by a
  * post-fork-point sync is skipped entirely rather than copied in its pre-fork-point form.)
  *

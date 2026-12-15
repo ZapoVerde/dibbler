@@ -3,7 +3,7 @@
  * @stamp 2026-10-28
  * @architectural-role IO Wrapper — OpenRouter native Decisions API adapter
  * @description
- * Ported from BigImagine. Translates the stable Decision Model contract to OpenRouter's non-chat
+ * Translates the stable Decision Model contract to OpenRouter's non-chat
  * Decisions endpoint (POST https://openrouter.ai/api/alpha/decisions) and maps its typed answers
  * back without exposing wire types to callers. Unlike chat transports this endpoint generates no
  * text: it reads `state` and returns a typed answer per named question (noul/choice/score). It
